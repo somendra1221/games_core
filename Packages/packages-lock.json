@@ -51,6 +51,12 @@
         "com.pfc.core": "1.0.0"
       }
     },
+    "com.pfc.consent": {
+      "version": "file:com.pfc.consent",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {}
+    },
     "com.pfc.core": {
       "version": "file:com.pfc.core",
       "depth": 0,
@@ -64,6 +70,12 @@
       "dependencies": {
         "com.pfc.core": "1.0.0"
       }
+    },
+    "com.pfc.engagement": {
+      "version": "file:com.pfc.engagement",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {}
     },
     "com.pfc.gdpr": {
       "version": "file:com.pfc.gdpr",
@@ -133,6 +145,12 @@
       "dependencies": {
         "com.pfc.core": "1.0.0"
       }
+    },
+    "com.pfc.screenshot": {
+      "version": "file:com.pfc.screenshot",
+      "depth": 0,
+      "source": "embedded",
+      "dependencies": {}
     },
     "com.pfc.ugs.analytics": {
       "version": "file:com.pfc.ugs.analytics",
