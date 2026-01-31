@@ -1,12 +1,13 @@
+using UnityEngine.Scripting;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
 using PFC.Core;
 using UnityEngine;
 
-#if PFC_APPODEAL
-using AppodealStack.Monetization.Api;
-using AppodealStack.Monetization.Common;
+#if PFC_APPODEAL && APPODEAL_SDK
+using AppodealAds.Unity.Api;
+using AppodealAds.Unity.Common;
 #endif
 
 #if UNITY_IOS && !UNITY_EDITOR
@@ -15,13 +16,10 @@ using Unity.Advertisement.IosSupport;
 
 namespace PFC.Ads
 {
-    /// <summary>
-    /// Appodeal implementation of IAdsService.
-    /// Requires Appodeal SDK to be installed in the project.
-    /// </summary>
+    [Preserve]
     [Service(typeof(IAdsService))]
     public class AppodealAdsService : IAdsService
-#if PFC_APPODEAL
+#if PFC_APPODEAL && APPODEAL_SDK
         , IAppodealInitializationListener
         , IRewardedVideoAdListener
         , IInterstitialAdListener
@@ -30,10 +28,10 @@ namespace PFC.Ads
     {
         public bool IsInitialized { get; private set; }
 
-#if PFC_APPODEAL
-        public bool IsRewardedReady => Appodeal.IsLoaded(AppodealAdType.RewardedVideo);
-        public bool IsInterstitialReady => Appodeal.IsLoaded(AppodealAdType.Interstitial);
-        public bool IsBannerReady => Appodeal.IsLoaded(AppodealAdType.Banner);
+#if PFC_APPODEAL && APPODEAL_SDK
+        public bool IsRewardedReady => Appodeal.isLoaded(Appodeal.REWARDED_VIDEO);
+        public bool IsInterstitialReady => Appodeal.isLoaded(Appodeal.INTERSTITIAL);
+        public bool IsBannerReady => Appodeal.isLoaded(Appodeal.BANNER);
 #else
         public bool IsRewardedReady => false;
         public bool IsInterstitialReady => false;
@@ -43,12 +41,7 @@ namespace PFC.Ads
 
         public ConsentStatus ConsentStatus { get; private set; } = ConsentStatus.Unknown;
         public TrackingAuthorizationStatus TrackingStatus { get; private set; } = TrackingAuthorizationStatus.NotDetermined;
-
-#if PFC_APPODEAL
-        public bool IsConsentRequired => Appodeal.ShouldCollectConsent();
-#else
         public bool IsConsentRequired => false;
-#endif
 
         private const string ConsentKey = "pfc_ads_consent";
         private const string CCPAKey = "pfc_ads_ccpa";
@@ -76,45 +69,38 @@ namespace PFC.Ads
         {
             if (IsInitialized) return true;
 
-#if PFC_APPODEAL
+#if PFC_APPODEAL && APPODEAL_SDK
             var config = PFC.Config.PFCGameConfig.Instance;
             if (config == null || !config.HasAppodealKey)
             {
-                Debug.LogError("[PFC.Ads] Appodeal app key not configured.");
+                UnityEngine.Debug.LogError("[PFC.Ads] Appodeal app key not configured.");
                 return false;
             }
 
             _initTcs = new TaskCompletionSource<bool>();
 
-            // Configure
-            Appodeal.SetTesting(config.AppodealTestMode);
-            Appodeal.SetAutoCache(AppodealAdType.Interstitial | AppodealAdType.RewardedVideo, true);
+            Appodeal.setTesting(config.AppodealTestMode);
+            Appodeal.setAutoCache(Appodeal.INTERSTITIAL | Appodeal.REWARDED_VIDEO, true);
 
             if (config.ChildDirectedTreatment)
-            {
-                Appodeal.SetChildDirectedTreatment(true);
-            }
+                Appodeal.setChildDirectedTreatment(true);
 
-            // Set callbacks
-            Appodeal.SetRewardedVideoCallbacks(this);
-            Appodeal.SetInterstitialCallbacks(this);
-            Appodeal.SetBannerCallbacks(this);
+            Appodeal.setRewardedVideoCallbacks(this);
+            Appodeal.setInterstitialCallbacks(this);
+            Appodeal.setBannerCallbacks(this);
 
-            // Initialize
-            int adTypes = AppodealAdType.Interstitial | AppodealAdType.RewardedVideo;
+            int adTypes = Appodeal.INTERSTITIAL | Appodeal.REWARDED_VIDEO;
             if (config.Features.EnableBannerAds)
-            {
-                adTypes |= AppodealAdType.Banner;
-            }
+                adTypes |= Appodeal.BANNER;
 
-            Appodeal.Initialize(config.AppodealKey, adTypes, this);
+            Appodeal.initialize(config.AppodealKey, adTypes, this);
 
             using (cancellationToken.Register(() => _initTcs.TrySetCanceled()))
             {
                 return await _initTcs.Task;
             }
 #else
-            Debug.LogWarning("[PFC.Ads] Appodeal not available. Add PFC_APPODEAL to scripting defines.");
+            UnityEngine.Debug.LogWarning("[PFC.Ads] Appodeal not available.");
             IsInitialized = true;
             return true;
 #endif
@@ -122,11 +108,9 @@ namespace PFC.Ads
 
         public async Task<RewardedAdResult> ShowRewardedAsync(string placement = null, CancellationToken cancellationToken = default)
         {
-#if PFC_APPODEAL
+#if PFC_APPODEAL && APPODEAL_SDK
             if (!IsRewardedReady)
-            {
                 return RewardedAdResult.Failed("Rewarded ad not ready");
-            }
 
             _rewardedTcs = new TaskCompletionSource<RewardedAdResult>();
             _rewardedEarned = false;
@@ -136,13 +120,11 @@ namespace PFC.Ads
             _currentPlacement = placement;
 
             bool shown = string.IsNullOrEmpty(placement)
-                ? Appodeal.Show(AppodealShowStyle.RewardedVideo)
-                : Appodeal.Show(AppodealShowStyle.RewardedVideo, placement);
+                ? Appodeal.show(Appodeal.REWARDED_VIDEO)
+                : Appodeal.show(Appodeal.REWARDED_VIDEO, placement);
 
             if (!shown)
-            {
                 return RewardedAdResult.Failed("Failed to show rewarded ad");
-            }
 
             using (cancellationToken.Register(() => _rewardedTcs.TrySetResult(RewardedAdResult.Failed("Cancelled"))))
             {
@@ -155,23 +137,17 @@ namespace PFC.Ads
 
         public async Task<bool> ShowInterstitialAsync(string placement = null, CancellationToken cancellationToken = default)
         {
-#if PFC_APPODEAL
-            if (!IsInterstitialReady)
-            {
-                return false;
-            }
+#if PFC_APPODEAL && APPODEAL_SDK
+            if (!IsInterstitialReady) return false;
 
             _interstitialTcs = new TaskCompletionSource<bool>();
             _currentPlacement = placement;
 
             bool shown = string.IsNullOrEmpty(placement)
-                ? Appodeal.Show(AppodealShowStyle.Interstitial)
-                : Appodeal.Show(AppodealShowStyle.Interstitial, placement);
+                ? Appodeal.show(Appodeal.INTERSTITIAL)
+                : Appodeal.show(Appodeal.INTERSTITIAL, placement);
 
-            if (!shown)
-            {
-                return false;
-            }
+            if (!shown) return false;
 
             using (cancellationToken.Register(() => _interstitialTcs.TrySetResult(false)))
             {
@@ -184,10 +160,8 @@ namespace PFC.Ads
 
         public bool CanShowInterstitial(string placement = null)
         {
-#if PFC_APPODEAL
-            return string.IsNullOrEmpty(placement)
-                ? Appodeal.CanShow(AppodealAdType.Interstitial)
-                : Appodeal.CanShow(AppodealAdType.Interstitial, placement);
+#if PFC_APPODEAL && APPODEAL_SDK
+            return Appodeal.isLoaded(Appodeal.INTERSTITIAL);
 #else
             return false;
 #endif
@@ -195,15 +169,15 @@ namespace PFC.Ads
 
         public void ShowBanner(BannerPosition position, string placement = null)
         {
-#if PFC_APPODEAL
+#if PFC_APPODEAL && APPODEAL_SDK
             int showStyle = position == BannerPosition.Top
-                ? AppodealShowStyle.BannerTop
-                : AppodealShowStyle.BannerBottom;
+                ? Appodeal.BANNER_TOP
+                : Appodeal.BANNER_BOTTOM;
 
             if (string.IsNullOrEmpty(placement))
-                Appodeal.Show(showStyle);
+                Appodeal.show(showStyle);
             else
-                Appodeal.Show(showStyle, placement);
+                Appodeal.show(showStyle, placement);
 
             IsBannerVisible = true;
 #endif
@@ -211,53 +185,48 @@ namespace PFC.Ads
 
         public void HideBanner()
         {
-#if PFC_APPODEAL
-            Appodeal.Hide(AppodealAdType.Banner);
+#if PFC_APPODEAL && APPODEAL_SDK
+            Appodeal.hide(Appodeal.BANNER);
             IsBannerVisible = false;
 #endif
         }
 
         public void DestroyBanner()
         {
-#if PFC_APPODEAL
-            Appodeal.Destroy(AppodealAdType.Banner);
+#if PFC_APPODEAL && APPODEAL_SDK
+            Appodeal.destroy(Appodeal.BANNER);
             IsBannerVisible = false;
 #endif
         }
 
         public void SetUserId(string userId)
         {
-#if PFC_APPODEAL
-            Appodeal.SetUserId(userId);
+#if PFC_APPODEAL && APPODEAL_SDK
+            Appodeal.setUserId(userId);
 #endif
         }
 
         public void SetTestMode(bool enabled)
         {
-#if PFC_APPODEAL
-            Appodeal.SetTesting(enabled);
+#if PFC_APPODEAL && APPODEAL_SDK
+            Appodeal.setTesting(enabled);
 #endif
         }
 
         public void SetChildDirectedTreatment(bool enabled)
         {
-#if PFC_APPODEAL
-            Appodeal.SetChildDirectedTreatment(enabled);
+#if PFC_APPODEAL && APPODEAL_SDK
+            Appodeal.setChildDirectedTreatment(enabled);
 #endif
         }
 
         public async Task<TrackingAuthorizationStatus> RequestTrackingAuthorizationAsync(CancellationToken cancellationToken = default)
         {
 #if UNITY_IOS && !UNITY_EDITOR
-            // Check current status first
             var currentStatus = ATTrackingStatusBinding.GetAuthorizationTrackingStatus();
-
             if (currentStatus == ATTrackingStatusBinding.AuthorizationTrackingStatus.NotDetermined)
             {
-                // Request permission
                 ATTrackingStatusBinding.RequestAuthorizationTracking();
-
-                // Wait for user response
                 while (ATTrackingStatusBinding.GetAuthorizationTrackingStatus() ==
                        ATTrackingStatusBinding.AuthorizationTrackingStatus.NotDetermined)
                 {
@@ -268,7 +237,6 @@ namespace PFC.Ads
                     }
                     await Task.Yield();
                 }
-
                 currentStatus = ATTrackingStatusBinding.GetAuthorizationTrackingStatus();
             }
 
@@ -279,11 +247,8 @@ namespace PFC.Ads
                 ATTrackingStatusBinding.AuthorizationTrackingStatus.Restricted => TrackingAuthorizationStatus.Restricted,
                 _ => TrackingAuthorizationStatus.NotDetermined
             };
-
-            Debug.Log($"[PFC.Ads] iOS ATT status: {TrackingStatus}");
             return TrackingStatus;
 #else
-            // Non-iOS platforms: assume authorized
             await Task.CompletedTask;
             TrackingStatus = TrackingAuthorizationStatus.Authorized;
             return TrackingStatus;
@@ -292,61 +257,21 @@ namespace PFC.Ads
 
         public void UpdateGDPRConsent(bool hasConsent)
         {
-#if PFC_APPODEAL
-            Appodeal.UpdateGDPRUserConsent(hasConsent
-                ? GDPRUserConsent.Personalized
-                : GDPRUserConsent.NonPersonalized);
-#endif
-
             ConsentStatus = hasConsent ? ConsentStatus.Personalized : ConsentStatus.NonPersonalized;
             SaveConsentStatus();
-
-            Debug.Log($"[PFC.Ads] GDPR consent updated: {ConsentStatus}");
         }
 
         public void UpdateCCPAConsent(bool hasOptedOut)
         {
-#if PFC_APPODEAL
-            Appodeal.UpdateCCPAUserConsent(hasOptedOut
-                ? CCPAUserConsent.OptOut
-                : CCPAUserConsent.OptIn);
-#endif
-
             PlayerPrefs.SetInt(CCPAKey, hasOptedOut ? 1 : 0);
             PlayerPrefs.Save();
-
-            Debug.Log($"[PFC.Ads] CCPA consent updated: opted out = {hasOptedOut}");
         }
 
         public void RestoreConsentStatus()
         {
-            // Restore GDPR consent
             var savedConsent = PlayerPrefs.GetInt(ConsentKey, -1);
             if (savedConsent >= 0)
-            {
                 ConsentStatus = (ConsentStatus)savedConsent;
-
-#if PFC_APPODEAL
-                Appodeal.UpdateGDPRUserConsent(ConsentStatus == ConsentStatus.Personalized
-                    ? GDPRUserConsent.Personalized
-                    : GDPRUserConsent.NonPersonalized);
-#endif
-
-                Debug.Log($"[PFC.Ads] Restored GDPR consent: {ConsentStatus}");
-            }
-
-            // Restore CCPA consent
-            var savedCCPA = PlayerPrefs.GetInt(CCPAKey, -1);
-            if (savedCCPA >= 0)
-            {
-#if PFC_APPODEAL
-                Appodeal.UpdateCCPAUserConsent(savedCCPA == 1
-                    ? CCPAUserConsent.OptOut
-                    : CCPAUserConsent.OptIn);
-#endif
-
-                Debug.Log($"[PFC.Ads] Restored CCPA consent: opted out = {savedCCPA == 1}");
-            }
         }
 
         public void SaveConsentStatus()
@@ -355,134 +280,74 @@ namespace PFC.Ads
             PlayerPrefs.Save();
         }
 
-#if PFC_APPODEAL
+#if PFC_APPODEAL && APPODEAL_SDK
         // IAppodealInitializationListener
-        public void OnInitializationFinished(System.Collections.Generic.List<string> errors)
+        public void onInitializationFinished(System.Collections.Generic.List<string> errors)
         {
             IsInitialized = errors == null || errors.Count == 0;
             _initTcs?.TrySetResult(IsInitialized);
 
             if (!IsInitialized && errors != null)
-            {
-                Debug.LogWarning($"[PFC.Ads] Initialization completed with errors: {string.Join(", ", errors)}");
-            }
+                UnityEngine.Debug.LogWarning($"[PFC.Ads] Init errors: {string.Join(", ", errors)}");
             else
-            {
-                Debug.Log("[PFC.Ads] Appodeal initialized successfully.");
-            }
+                UnityEngine.Debug.Log("[PFC.Ads] Appodeal initialized.");
         }
 
         // IRewardedVideoAdListener
-        public void OnRewardedVideoLoaded(bool isPrecache)
-        {
-            OnAdLoaded?.Invoke(AdType.Rewarded);
-        }
-
-        public void OnRewardedVideoFailedToLoad()
-        {
-            OnAdFailedToLoad?.Invoke(AdType.Rewarded, "Failed to load");
-        }
-
-        public void OnRewardedVideoShowFailed()
+        public void onRewardedVideoLoaded(bool precache) => OnAdLoaded?.Invoke(AdType.Rewarded);
+        public void onRewardedVideoFailedToLoad() => OnAdFailedToLoad?.Invoke(AdType.Rewarded, "Failed to load");
+        public void onRewardedVideoShowFailed()
         {
             OnAdFailedToShow?.Invoke(AdType.Rewarded, "Failed to show");
             _rewardedTcs?.TrySetResult(RewardedAdResult.Failed("Show failed"));
         }
-
-        public void OnRewardedVideoShown()
-        {
-            OnAdShown?.Invoke(AdType.Rewarded);
-        }
-
-        public void OnRewardedVideoFinished(double amount, string currency)
+        public void onRewardedVideoShown() => OnAdShown?.Invoke(AdType.Rewarded);
+        public void onRewardedVideoFinished(double amount, string name)
         {
             _rewardedEarned = true;
             _rewardedAmount = amount;
-            _rewardedCurrency = currency;
+            _rewardedCurrency = name;
         }
-
-        public void OnRewardedVideoClosed(bool finished)
+        public void onRewardedVideoClosed(bool finished)
         {
             OnAdClosed?.Invoke(AdType.Rewarded);
-
             var result = _rewardedEarned
                 ? RewardedAdResult.Rewarded(_rewardedAmount, _rewardedCurrency, _wasClicked)
                 : RewardedAdResult.NotRewarded();
-
             OnRewardedCompleted?.Invoke(result);
             _rewardedTcs?.TrySetResult(result);
         }
-
-        public void OnRewardedVideoExpired() { }
-
-        public void OnRewardedVideoClicked()
+        public void onRewardedVideoExpired() { }
+        public void onRewardedVideoClicked()
         {
             _wasClicked = true;
             OnAdClicked?.Invoke(AdType.Rewarded);
         }
 
         // IInterstitialAdListener
-        public void OnInterstitialLoaded(bool isPrecache)
-        {
-            OnAdLoaded?.Invoke(AdType.Interstitial);
-        }
-
-        public void OnInterstitialFailedToLoad()
-        {
-            OnAdFailedToLoad?.Invoke(AdType.Interstitial, "Failed to load");
-        }
-
-        public void OnInterstitialShowFailed()
+        public void onInterstitialLoaded(bool isPrecache) => OnAdLoaded?.Invoke(AdType.Interstitial);
+        public void onInterstitialFailedToLoad() => OnAdFailedToLoad?.Invoke(AdType.Interstitial, "Failed to load");
+        public void onInterstitialShowFailed()
         {
             OnAdFailedToShow?.Invoke(AdType.Interstitial, "Failed to show");
             _interstitialTcs?.TrySetResult(false);
         }
-
-        public void OnInterstitialShown()
-        {
-            OnAdShown?.Invoke(AdType.Interstitial);
-        }
-
-        public void OnInterstitialClosed()
+        public void onInterstitialShown() => OnAdShown?.Invoke(AdType.Interstitial);
+        public void onInterstitialClosed()
         {
             OnAdClosed?.Invoke(AdType.Interstitial);
             _interstitialTcs?.TrySetResult(true);
         }
-
-        public void OnInterstitialClicked()
-        {
-            OnAdClicked?.Invoke(AdType.Interstitial);
-        }
-
-        public void OnInterstitialExpired() { }
+        public void onInterstitialClicked() => OnAdClicked?.Invoke(AdType.Interstitial);
+        public void onInterstitialExpired() { }
 
         // IBannerAdListener
-        public void OnBannerLoaded(int height, bool isPrecache)
-        {
-            OnAdLoaded?.Invoke(AdType.Banner);
-        }
-
-        public void OnBannerFailedToLoad()
-        {
-            OnAdFailedToLoad?.Invoke(AdType.Banner, "Failed to load");
-        }
-
-        public void OnBannerShown()
-        {
-            OnAdShown?.Invoke(AdType.Banner);
-        }
-
-        public void OnBannerShowFailed()
-        {
-            OnAdFailedToShow?.Invoke(AdType.Banner, "Failed to show");
-        }
-
-        public void OnBannerClicked()
-        {
-            OnAdClicked?.Invoke(AdType.Banner);
-        }
-
-        public void OnBannerExpired() { }
+        public void onBannerLoaded(int height, bool isPrecache) => OnAdLoaded?.Invoke(AdType.Banner);
+        public void onBannerFailedToLoad() => OnAdFailedToLoad?.Invoke(AdType.Banner, "Failed to load");
+        public void onBannerShown() => OnAdShown?.Invoke(AdType.Banner);
+        public void onBannerShowFailed() => OnAdFailedToShow?.Invoke(AdType.Banner, "Failed to show");
+        public void onBannerClicked() => OnAdClicked?.Invoke(AdType.Banner);
+        public void onBannerExpired() { }
 #endif
     }
 }

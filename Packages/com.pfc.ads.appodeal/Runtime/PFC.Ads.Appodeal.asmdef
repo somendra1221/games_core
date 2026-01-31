@@ -4,8 +4,7 @@
     "references": [
         "PFC.Core",
         "PFC.Config",
-        "AppodealStack.Monetization.Api",
-        "AppodealStack.Monetization.Common"
+        "Appodeal"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

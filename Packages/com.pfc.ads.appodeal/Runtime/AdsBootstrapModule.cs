@@ -1,3 +1,4 @@
+using UnityEngine.Scripting;
 using System.Threading;
 using System.Threading.Tasks;
 using PFC.Core;
@@ -9,6 +10,7 @@ namespace PFC.Ads
     /// <summary>
     /// Bootstrap module for initializing ads.
     /// </summary>
+    [Preserve]
     public class AdsBootstrapModule : IBootstrapModule
     {
         public int Priority => 50; // Ads phase
@@ -21,7 +23,7 @@ namespace PFC.Ads
 #if PFC_HAS_CONFIG
             if (!PFC.Config.FeatureManager.IsAdsEnabled)
             {
-                Debug.Log("[PFC.Ads] Ads disabled in config, skipping.");
+                UnityEngine.Debug.Log("[PFC.Ads] Ads disabled in config, skipping.");
                 return true;
             }
 #endif
@@ -32,7 +34,7 @@ namespace PFC.Ads
             // Step 1: Request iOS ATT permission BEFORE initializing ads
 #if UNITY_IOS
             var attStatus = await adsService.RequestTrackingAuthorizationAsync(cancellationToken);
-            Debug.Log($"[PFC.Ads] iOS ATT authorization: {attStatus}");
+            UnityEngine.Debug.Log($"[PFC.Ads] iOS ATT authorization: {attStatus}");
 #endif
 
             // Step 2: Restore saved consent status
@@ -45,7 +47,7 @@ namespace PFC.Ads
                 var config = PFC.Config.PFCGameConfig.Instance;
                 if (config != null && config.DefaultToNonPersonalized)
                 {
-                    Debug.Log("[PFC.Ads] No consent saved, defaulting to non-personalized ads.");
+                    UnityEngine.Debug.Log("[PFC.Ads] No consent saved, defaulting to non-personalized ads.");
                     adsService.UpdateGDPRConsent(false);
                 }
             }
@@ -56,7 +58,7 @@ namespace PFC.Ads
 
             if (success)
             {
-                Debug.Log("[PFC.Ads] Ads initialized successfully.");
+                UnityEngine.Debug.Log("[PFC.Ads] Ads initialized successfully.");
             }
 
             return success;
@@ -64,7 +66,7 @@ namespace PFC.Ads
 
         public void OnInitializationFailed()
         {
-            Debug.LogError("[PFC.Ads] Ads initialization failed.");
+            UnityEngine.Debug.LogError("[PFC.Ads] Ads initialization failed.");
         }
     }
 }

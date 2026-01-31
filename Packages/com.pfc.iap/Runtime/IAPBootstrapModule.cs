@@ -1,3 +1,4 @@
+using UnityEngine.Scripting;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -10,6 +11,7 @@ namespace PFC.IAP
     /// <summary>
     /// Bootstrap module for IAP.
     /// </summary>
+    [Preserve]
     public class IAPBootstrapModule : IBootstrapModule
     {
         public int Priority => 60; // Optional phase
@@ -21,7 +23,7 @@ namespace PFC.IAP
 #if PFC_HAS_CONFIG
             if (!PFC.Config.FeatureManager.IsIAPEnabled)
             {
-                Debug.Log("[PFC.IAP] IAP disabled in config, skipping.");
+                UnityEngine.Debug.Log("[PFC.IAP] IAP disabled in config, skipping.");
                 return true;
             }
 #endif
@@ -31,14 +33,14 @@ namespace PFC.IAP
 
             // Note: Products should be configured elsewhere and passed to InitializeAsync
             // This is just a placeholder - actual initialization should happen when products are defined
-            Debug.Log("[PFC.IAP] IAP service registered. Call InitializeAsync with products to complete setup.");
+            UnityEngine.Debug.Log("[PFC.IAP] IAP service registered. Call InitializeAsync with products to complete setup.");
 
             return await Task.FromResult(true);
         }
 
         public void OnInitializationFailed()
         {
-            Debug.LogError("[PFC.IAP] IAP initialization failed.");
+            UnityEngine.Debug.LogError("[PFC.IAP] IAP initialization failed.");
         }
     }
 }

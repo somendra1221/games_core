@@ -1,3 +1,4 @@
+using UnityEngine.Scripting;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -16,6 +17,7 @@ namespace PFC.CloudSave
     /// <summary>
     /// UGS Cloud Save implementation.
     /// </summary>
+    [Preserve]
     [Service(typeof(ICloudSaveService))]
     public class UGSCloudSaveService : ICloudSaveService
     {
@@ -52,7 +54,7 @@ namespace PFC.CloudSave
         {
             if (isOnline && HasPendingChanges)
             {
-                Debug.Log("[PFC.CloudSave] Connectivity restored, syncing pending changes...");
+                UnityEngine.Debug.Log("[PFC.CloudSave] Connectivity restored, syncing pending changes...");
                 await SyncAsync();
             }
         }
@@ -84,17 +86,17 @@ namespace PFC.CloudSave
                         Data = json,
                         Timestamp = DateTime.UtcNow
                     };
-                    Debug.Log($"[PFC.CloudSave] Offline - queued save for key: {key}");
+                    UnityEngine.Debug.Log($"[PFC.CloudSave] Offline - queued save for key: {key}");
                     return CloudSaveResult.Succeeded();
                 }
 
                 await CloudSaveService.Instance.Data.Player.SaveAsync(saveData);
-                Debug.Log($"[PFC.CloudSave] Saved key: {key}");
+                UnityEngine.Debug.Log($"[PFC.CloudSave] Saved key: {key}");
                 return CloudSaveResult.Succeeded();
             }
             catch (Exception ex)
             {
-                Debug.LogError($"[PFC.CloudSave] Save failed for key {key}: {ex.Message}");
+                UnityEngine.Debug.LogError($"[PFC.CloudSave] Save failed for key {key}: {ex.Message}");
                 return CloudSaveResult.Failed(ex.Message);
             }
 #else
@@ -120,7 +122,7 @@ namespace PFC.CloudSave
                 {
                     var json = item.Value.GetAsString();
                     var data = JsonUtility.FromJson<T>(json);
-                    Debug.Log($"[PFC.CloudSave] Loaded key: {key}");
+                    UnityEngine.Debug.Log($"[PFC.CloudSave] Loaded key: {key}");
                     return CloudSaveResult<T>.Succeeded(data);
                 }
 
@@ -128,7 +130,7 @@ namespace PFC.CloudSave
             }
             catch (Exception ex)
             {
-                Debug.LogError($"[PFC.CloudSave] Load failed for key {key}: {ex.Message}");
+                UnityEngine.Debug.LogError($"[PFC.CloudSave] Load failed for key {key}: {ex.Message}");
                 return CloudSaveResult<T>.Failed(ex.Message);
             }
 #else
@@ -149,12 +151,12 @@ namespace PFC.CloudSave
             {
                 await CloudSaveService.Instance.Data.Player.DeleteAsync(key);
                 _pendingQueue.Remove(key);
-                Debug.Log($"[PFC.CloudSave] Deleted key: {key}");
+                UnityEngine.Debug.Log($"[PFC.CloudSave] Deleted key: {key}");
                 return CloudSaveResult.Succeeded();
             }
             catch (Exception ex)
             {
-                Debug.LogError($"[PFC.CloudSave] Delete failed for key {key}: {ex.Message}");
+                UnityEngine.Debug.LogError($"[PFC.CloudSave] Delete failed for key {key}: {ex.Message}");
                 return CloudSaveResult.Failed(ex.Message);
             }
 #else
@@ -183,7 +185,7 @@ namespace PFC.CloudSave
             }
             catch (Exception ex)
             {
-                Debug.LogError($"[PFC.CloudSave] GetKeys failed: {ex.Message}");
+                UnityEngine.Debug.LogError($"[PFC.CloudSave] GetKeys failed: {ex.Message}");
                 return CloudSaveResult<List<string>>.Failed(ex.Message);
             }
 #else
@@ -218,11 +220,11 @@ namespace PFC.CloudSave
                     {
                         await CloudSaveService.Instance.Data.Player.SaveAsync(saveData);
                         _pendingQueue.Remove(kvp.Key);
-                        Debug.Log($"[PFC.CloudSave] Synced pending key: {kvp.Key}");
+                        UnityEngine.Debug.Log($"[PFC.CloudSave] Synced pending key: {kvp.Key}");
                     }
                     catch (Exception ex)
                     {
-                        Debug.LogError($"[PFC.CloudSave] Failed to sync key {kvp.Key}: {ex.Message}");
+                        UnityEngine.Debug.LogError($"[PFC.CloudSave] Failed to sync key {kvp.Key}: {ex.Message}");
                         allSuccess = false;
                     }
                 }

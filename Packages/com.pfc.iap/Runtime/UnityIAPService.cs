@@ -1,3 +1,4 @@
+using UnityEngine.Scripting;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -15,6 +16,7 @@ namespace PFC.IAP
     /// <summary>
     /// Unity IAP service implementation.
     /// </summary>
+    [Preserve]
     [Service(typeof(IIAPService))]
     public class UnityIAPService : IIAPService
 #if PFC_IAP && UNITY_PURCHASING
@@ -69,7 +71,7 @@ namespace PFC.IAP
             }
 #else
             IsInitialized = true;
-            Debug.Log("[PFC.IAP] Mock IAP initialized.");
+            UnityEngine.Debug.Log("[PFC.IAP] Mock IAP initialized.");
             return await Task.FromResult(true);
 #endif
         }
@@ -104,7 +106,7 @@ namespace PFC.IAP
                 return await _purchaseTcs.Task;
             }
 #else
-            Debug.Log($"[PFC.IAP] Mock purchase: {productId}");
+            UnityEngine.Debug.Log($"[PFC.IAP] Mock purchase: {productId}");
             var result = PurchaseResult.Succeeded(productId, "mock_txn_" + Guid.NewGuid().ToString("N"), "mock_receipt");
             OnPurchaseComplete?.Invoke(result);
             return await Task.FromResult(result);
@@ -137,7 +139,7 @@ namespace PFC.IAP
             await tcs.Task;
 #endif
 
-            Debug.Log($"[PFC.IAP] Restored {restored.Count} purchases.");
+            UnityEngine.Debug.Log($"[PFC.IAP] Restored {restored.Count} purchases.");
             return restored;
         }
 
@@ -196,20 +198,20 @@ namespace PFC.IAP
                 });
             }
 
-            Debug.Log($"[PFC.IAP] Initialized with {_products.Count} products.");
+            UnityEngine.Debug.Log($"[PFC.IAP] Initialized with {_products.Count} products.");
             OnProductsLoaded?.Invoke(_products);
             _initTcs?.TrySetResult(true);
         }
 
         public void OnInitializeFailed(InitializationFailureReason error)
         {
-            Debug.LogError($"[PFC.IAP] Initialization failed: {error}");
+            UnityEngine.Debug.LogError($"[PFC.IAP] Initialization failed: {error}");
             _initTcs?.TrySetResult(false);
         }
 
         public void OnInitializeFailed(InitializationFailureReason error, string message)
         {
-            Debug.LogError($"[PFC.IAP] Initialization failed: {error} - {message}");
+            UnityEngine.Debug.LogError($"[PFC.IAP] Initialization failed: {error} - {message}");
             _initTcs?.TrySetResult(false);
         }
 
@@ -222,7 +224,7 @@ namespace PFC.IAP
                 args.purchasedProduct.receipt
             );
 
-            Debug.Log($"[PFC.IAP] Purchase successful: {productId}");
+            UnityEngine.Debug.Log($"[PFC.IAP] Purchase successful: {productId}");
 
             // Update owned status
             var product = GetProduct(productId);
@@ -252,7 +254,7 @@ namespace PFC.IAP
 
             var result = PurchaseResult.Failed(product.definition.id, failureReason.ToString(), reason);
 
-            Debug.LogWarning($"[PFC.IAP] Purchase failed: {product.definition.id} - {failureReason}");
+            UnityEngine.Debug.LogWarning($"[PFC.IAP] Purchase failed: {product.definition.id} - {failureReason}");
 
             OnPurchaseComplete?.Invoke(result);
             _purchaseTcs?.TrySetResult(result);
