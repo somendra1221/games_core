@@ -117,7 +117,7 @@ namespace PFC.Config
                     _instance = Resources.Load<PFCGameConfig>("PFCGameConfig");
                     if (_instance == null)
                     {
-                        Debug.LogError("[PFC] PFCGameConfig not found in Resources folder! " +
+                        UnityEngine.Debug.LogError("[PFC] PFCGameConfig not found in Resources folder! " +
                             "Create one via Assets > Create > PFC > Game Configuration");
                     }
                 }

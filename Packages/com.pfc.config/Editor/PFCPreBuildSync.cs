@@ -25,7 +25,7 @@ namespace PFC.Config.Editor
             var config = Resources.Load<PFCGameConfig>("PFCGameConfig");
             if (config == null)
             {
-                Debug.LogWarning("[PFC] PFCGameConfig not found. Skipping pre-build sync.");
+                UnityEngine.Debug.LogWarning("[PFC] PFCGameConfig not found. Skipping pre-build sync.");
                 return;
             }
 
@@ -39,7 +39,7 @@ namespace PFC.Config.Editor
 
             if (!File.Exists(googleAdsSettingsPath))
             {
-                Debug.Log("[PFC] Google Mobile Ads settings not found. Skipping sync.");
+                UnityEngine.Debug.Log("[PFC] Google Mobile Ads settings not found. Skipping sync.");
                 return;
             }
 
@@ -60,7 +60,7 @@ namespace PFC.Config.Editor
                     {
                         androidProp.SetValue(googleSettings, config.AdMobAndroidAppId);
                         changed = true;
-                        Debug.Log($"[PFC] Set Google Mobile Ads Android App ID: {config.AdMobAndroidAppId}");
+                        UnityEngine.Debug.Log($"[PFC] Set Google Mobile Ads Android App ID: {config.AdMobAndroidAppId}");
                     }
                 }
             }
@@ -76,7 +76,7 @@ namespace PFC.Config.Editor
                     {
                         iosProp.SetValue(googleSettings, config.AdMobIOSAppId);
                         changed = true;
-                        Debug.Log($"[PFC] Set Google Mobile Ads iOS App ID: {config.AdMobIOSAppId}");
+                        UnityEngine.Debug.Log($"[PFC] Set Google Mobile Ads iOS App ID: {config.AdMobIOSAppId}");
                     }
                 }
             }
@@ -85,7 +85,7 @@ namespace PFC.Config.Editor
             {
                 EditorUtility.SetDirty(googleSettings);
                 AssetDatabase.SaveAssets();
-                Debug.Log("[PFC] Pre-build: Synced AdMob App IDs to Google Mobile Ads Settings");
+                UnityEngine.Debug.Log("[PFC] Pre-build: Synced AdMob App IDs to Google Mobile Ads Settings");
             }
         }
 
@@ -95,7 +95,7 @@ namespace PFC.Config.Editor
 
             if (!File.Exists(appodealSettingsPath))
             {
-                Debug.Log("[PFC] Appodeal settings not found. Skipping AdMob sync.");
+                UnityEngine.Debug.Log("[PFC] Appodeal settings not found. Skipping AdMob sync.");
                 return;
             }
 
@@ -116,7 +116,7 @@ namespace PFC.Config.Editor
                     {
                         androidProp.SetValue(appodealSettings, config.AdMobAndroidAppId);
                         changed = true;
-                        Debug.Log($"[PFC] Set Android AdMob App ID: {config.AdMobAndroidAppId}");
+                        UnityEngine.Debug.Log($"[PFC] Set Android AdMob App ID: {config.AdMobAndroidAppId}");
                     }
                 }
             }
@@ -132,7 +132,7 @@ namespace PFC.Config.Editor
                     {
                         iosProp.SetValue(appodealSettings, config.AdMobIOSAppId);
                         changed = true;
-                        Debug.Log($"[PFC] Set iOS AdMob App ID: {config.AdMobIOSAppId}");
+                        UnityEngine.Debug.Log($"[PFC] Set iOS AdMob App ID: {config.AdMobIOSAppId}");
                     }
                 }
             }
@@ -141,7 +141,7 @@ namespace PFC.Config.Editor
             {
                 EditorUtility.SetDirty(appodealSettings);
                 AssetDatabase.SaveAssets();
-                Debug.Log("[PFC] Pre-build: Synced AdMob App IDs to Appodeal Settings");
+                UnityEngine.Debug.Log("[PFC] Pre-build: Synced AdMob App IDs to Appodeal Settings");
             }
         }
     }
@@ -161,7 +161,7 @@ namespace PFC.Config.Editor
             string manifestPath = Path.Combine(path, "src", "main", "AndroidManifest.xml");
             if (!File.Exists(manifestPath))
             {
-                Debug.LogWarning($"[PFC] AndroidManifest.xml not found at: {manifestPath}");
+                UnityEngine.Debug.LogWarning($"[PFC] AndroidManifest.xml not found at: {manifestPath}");
                 return;
             }
 
@@ -171,7 +171,7 @@ namespace PFC.Config.Editor
             var manifestNode = doc.SelectSingleNode("/manifest");
             if (manifestNode == null)
             {
-                Debug.LogError("[PFC] Could not find manifest node in AndroidManifest.xml");
+                UnityEngine.Debug.LogError("[PFC] Could not find manifest node in AndroidManifest.xml");
                 return;
             }
 
@@ -194,7 +194,7 @@ namespace PFC.Config.Editor
                 {
                     AddPermission(doc, manifestNode, androidNamespace, permission);
                     modified = true;
-                    Debug.Log($"[PFC] Added Android permission: {permission}");
+                    UnityEngine.Debug.Log($"[PFC] Added Android permission: {permission}");
                 }
             }
 
@@ -208,7 +208,7 @@ namespace PFC.Config.Editor
                     {
                         AddPermission(doc, manifestNode, androidNamespace, "com.google.android.gms.permission.AD_ID");
                         modified = true;
-                        Debug.Log("[PFC] Added Android permission: com.google.android.gms.permission.AD_ID");
+                        UnityEngine.Debug.Log("[PFC] Added Android permission: com.google.android.gms.permission.AD_ID");
                     }
                 }
 
@@ -219,7 +219,7 @@ namespace PFC.Config.Editor
                     {
                         AddPermission(doc, manifestNode, androidNamespace, "android.permission.VIBRATE");
                         modified = true;
-                        Debug.Log("[PFC] Added Android permission: android.permission.VIBRATE");
+                        UnityEngine.Debug.Log("[PFC] Added Android permission: android.permission.VIBRATE");
                     }
                 }
 
@@ -230,7 +230,7 @@ namespace PFC.Config.Editor
                     {
                         AddPermission(doc, manifestNode, androidNamespace, "android.permission.ACCESS_FINE_LOCATION");
                         modified = true;
-                        Debug.Log("[PFC] Added Android permission: android.permission.ACCESS_FINE_LOCATION");
+                        UnityEngine.Debug.Log("[PFC] Added Android permission: android.permission.ACCESS_FINE_LOCATION");
                     }
                 }
 
@@ -241,7 +241,7 @@ namespace PFC.Config.Editor
                     {
                         AddPermission(doc, manifestNode, androidNamespace, "android.permission.ACCESS_COARSE_LOCATION");
                         modified = true;
-                        Debug.Log("[PFC] Added Android permission: android.permission.ACCESS_COARSE_LOCATION");
+                        UnityEngine.Debug.Log("[PFC] Added Android permission: android.permission.ACCESS_COARSE_LOCATION");
                     }
                 }
             }
@@ -252,14 +252,14 @@ namespace PFC.Config.Editor
                 {
                     AddPermission(doc, manifestNode, androidNamespace, "com.google.android.gms.permission.AD_ID");
                     modified = true;
-                    Debug.Log("[PFC] Added Android permission: com.google.android.gms.permission.AD_ID (default)");
+                    UnityEngine.Debug.Log("[PFC] Added Android permission: com.google.android.gms.permission.AD_ID (default)");
                 }
             }
 
             if (modified)
             {
                 doc.Save(manifestPath);
-                Debug.Log("[PFC] Updated AndroidManifest.xml with required permissions");
+                UnityEngine.Debug.Log("[PFC] Updated AndroidManifest.xml with required permissions");
             }
         }
 

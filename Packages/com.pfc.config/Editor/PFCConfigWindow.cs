@@ -111,13 +111,16 @@ namespace PFC.Config.Editor
             EditorUtility.FocusProjectWindow();
             Selection.activeObject = _config;
 
-            Debug.Log("[PFC] Created PFCGameConfig at Assets/Resources/PFCGameConfig.asset");
+            UnityEngine.Debug.Log("[PFC] Created PFCGameConfig at Assets/Resources/PFCGameConfig.asset");
         }
 
         private void DrawScriptingDefinesStatus()
         {
             EditorGUILayout.LabelField("Scripting Defines Status", EditorStyles.boldLabel);
             EditorGUILayout.HelpBox("Toggles apply to ALL platforms (Standalone, Android, iOS, WebGL)", MessageType.Info);
+
+            // PFC Feature Defines
+            EditorGUILayout.LabelField("PFC Features", EditorStyles.miniBoldLabel);
             EditorGUILayout.BeginVertical("box");
 
             DrawDefineToggle("PFC_UGS", "Unity Gaming Services (Auth, Analytics, Leaderboards, Remote Config)");
@@ -131,8 +134,31 @@ namespace PFC.Config.Editor
 
             EditorGUILayout.EndVertical();
 
+            // Plugin Defines
             EditorGUILayout.Space(5);
-            if (GUILayout.Button("Enable All Defines"))
+            EditorGUILayout.LabelField("Plugin Defines", EditorStyles.miniBoldLabel);
+            EditorGUILayout.BeginVertical("box");
+
+            DrawDefineToggle("NATIVE_GALLERY", "Native Gallery (Image Picker)");
+            DrawDefineToggle("NATIVE_CAMERA", "Native Camera (Photo Capture)");
+            DrawDefineToggle("IMAGE_CROPPER", "Image Cropper");
+
+            EditorGUILayout.EndVertical();
+
+            // SDK Defines (read-only status)
+            EditorGUILayout.Space(5);
+            EditorGUILayout.LabelField("SDK Defines (auto-managed)", EditorStyles.miniBoldLabel);
+            EditorGUILayout.BeginVertical("box");
+
+            DrawDefineStatus("UNITY_SERVICES_CORE", "Unity Services Core");
+            DrawDefineStatus("UGS_CLOUDSAVE", "UGS Cloud Save SDK");
+            DrawDefineStatus("UNITY_NOTIFICATIONS", "Unity Notifications");
+            DrawDefineStatus("UNITY_PURCHASING", "Unity Purchasing (IAP)");
+
+            EditorGUILayout.EndVertical();
+
+            EditorGUILayout.Space(5);
+            if (GUILayout.Button("Enable All PFC Defines"))
             {
                 EnableAllDefines();
             }
@@ -140,6 +166,27 @@ namespace PFC.Config.Editor
             // AdMob Sync Section
             EditorGUILayout.Space(10);
             DrawAdMobSyncStatus();
+        }
+
+        private void DrawDefineStatus(string define, string label)
+        {
+            EditorGUILayout.BeginHorizontal();
+
+            bool isDefined = IsSymbolDefined(define);
+
+            // Draw a non-interactive indicator
+            var oldColor = GUI.color;
+            GUI.color = isDefined ? new Color(0.4f, 0.8f, 0.4f) : new Color(0.6f, 0.6f, 0.6f);
+            EditorGUILayout.LabelField(isDefined ? "  ●" : "  ○", GUILayout.Width(20));
+            GUI.color = oldColor;
+
+            EditorGUILayout.LabelField(label, GUILayout.Width(200));
+
+            GUI.color = isDefined ? new Color(0.4f, 0.8f, 0.4f) : Color.gray;
+            EditorGUILayout.LabelField(isDefined ? "DETECTED" : "NOT FOUND", EditorStyles.miniLabel);
+            GUI.color = oldColor;
+
+            EditorGUILayout.EndHorizontal();
         }
 
         private void DrawAdMobSyncStatus()
@@ -258,6 +305,7 @@ namespace PFC.Config.Editor
             {
                 SetSymbolDefined(define, true);
             }
+            UnityEngine.Debug.Log("[PFC] All PFC defines enabled on all platforms");
         }
 
         private void DrawDefineToggle(string define, string label)
@@ -361,7 +409,7 @@ namespace PFC.Config.Editor
             if (changed)
             {
                 EditorUtility.SetDirty(appodealSettings);
-                Debug.Log("[PFC] Synced AdMob App IDs to Appodeal Settings");
+                UnityEngine.Debug.Log("[PFC] Synced AdMob App IDs to Appodeal Settings");
             }
 
             return changed;
@@ -411,7 +459,7 @@ namespace PFC.Config.Editor
             if (changed)
             {
                 EditorUtility.SetDirty(googleSettings);
-                Debug.Log("[PFC] Synced AdMob App IDs to Google Mobile Ads Settings");
+                UnityEngine.Debug.Log("[PFC] Synced AdMob App IDs to Google Mobile Ads Settings");
             }
 
             return changed;
@@ -472,7 +520,7 @@ namespace PFC.Config.Editor
                 }
             }
 
-            Debug.Log($"[PFC] {(defined ? "Added" : "Removed")} scripting define '{symbol}' on all platforms");
+            UnityEngine.Debug.Log($"[PFC] {(defined ? "Added" : "Removed")} scripting define '{symbol}' on all platforms");
         }
     }
 }

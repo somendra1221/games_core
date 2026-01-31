@@ -1,3 +1,4 @@
+using UnityEngine.Scripting;
 using System.Threading;
 using System.Threading.Tasks;
 using PFC.Core.Bootstrap;
@@ -8,6 +9,7 @@ namespace PFC.Config
     /// <summary>
     /// Bootstrap module that loads and validates game configuration.
     /// </summary>
+    [Preserve]
     public class ConfigBootstrapModule : IBootstrapModule
     {
         public int Priority => 10; // Config phase
@@ -20,30 +22,30 @@ namespace PFC.Config
 
             if (config == null)
             {
-                Debug.LogError("[PFC.Config] PFCGameConfig not found. Create one via PFC > Game Configuration menu.");
+                UnityEngine.Debug.LogError("[PFC.Config] PFCGameConfig not found. Create one via PFC > Game Configuration menu.");
                 return Task.FromResult(false);
             }
 
             // Validate configuration
             if (string.IsNullOrEmpty(config.GameId))
             {
-                Debug.LogWarning("[PFC.Config] GameId is not set in PFCGameConfig.");
+                UnityEngine.Debug.LogWarning("[PFC.Config] GameId is not set in PFCGameConfig.");
             }
 
 #if PFC_APPODEAL
             if (!config.HasAppodealKey)
             {
-                Debug.LogWarning("[PFC.Config] Appodeal is enabled but no app key is configured.");
+                UnityEngine.Debug.LogWarning("[PFC.Config] Appodeal is enabled but no app key is configured.");
             }
 #endif
 
-            Debug.Log($"[PFC.Config] Loaded config for {config.GameName} v{config.GameVersion}");
+            UnityEngine.Debug.Log($"[PFC.Config] Loaded config for {config.GameName} v{config.GameVersion}");
             return Task.FromResult(true);
         }
 
         public void OnInitializationFailed()
         {
-            Debug.LogError("[PFC.Config] Configuration loading failed.");
+            UnityEngine.Debug.LogError("[PFC.Config] Configuration loading failed.");
         }
     }
 }
