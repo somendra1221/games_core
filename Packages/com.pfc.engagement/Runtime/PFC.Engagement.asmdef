@@ -1,0 +1,16 @@
+{
+    "name": "PFC.Engagement",
+    "rootNamespace": "PFC.Engagement",
+    "references": [
+        "PFC.Core"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

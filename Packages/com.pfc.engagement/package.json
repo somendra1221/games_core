@@ -1,0 +1,8 @@
+{
+  "name": "com.pfc.engagement",
+  "version": "1.0.0",
+  "displayName": "PFC Engagement Tracking",
+  "description": "Session count, duration, retention tracking",
+  "unity": "2022.3",
+  "dependencies": {}
+}
