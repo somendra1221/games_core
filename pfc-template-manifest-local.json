@@ -1,0 +1,59 @@
+{
+  "_comment": "=== PFC Core Template Manifest (LOCAL PATHS) ===",
+  "_comment2": "For solo dev — adjust '../80 - PFC Core Project/PFC Core Project' to your actual relative path",
+  "_comment3": "Paths are relative to your project's Packages/ folder",
+
+  "dependencies": {
+
+    "_section_1": "========== PFC CORE (Required) ==========",
+
+    "com.pfc.core":                "file:../../80 - PFC Core Project/PFC Core Project/Packages/com.pfc.core",
+    "com.pfc.config":              "file:../../80 - PFC Core Project/PFC Core Project/Packages/com.pfc.config",
+
+    "_section_2": "========== ADS & MONETIZATION ==========",
+
+    "com.pfc.ads.appodeal":        "file:../../80 - PFC Core Project/PFC Core Project/Packages/com.pfc.ads.appodeal",
+    "com.pfc.iap":                 "file:../../80 - PFC Core Project/PFC Core Project/Packages/com.pfc.iap",
+    "com.pfc.gdpr":                "file:../../80 - PFC Core Project/PFC Core Project/Packages/com.pfc.gdpr",
+    "com.pfc.consent":             "file:../../80 - PFC Core Project/PFC Core Project/Packages/com.pfc.consent",
+
+    "_section_3": "========== UNITY GAMING SERVICES ==========",
+
+    "com.pfc.ugs.core":            "file:../../80 - PFC Core Project/PFC Core Project/Packages/com.pfc.ugs.core",
+    "com.pfc.ugs.analytics":       "file:../../80 - PFC Core Project/PFC Core Project/Packages/com.pfc.ugs.analytics",
+    "com.pfc.ugs.leaderboards":    "file:../../80 - PFC Core Project/PFC Core Project/Packages/com.pfc.ugs.leaderboards",
+    "com.pfc.ugs.remotecfg":       "file:../../80 - PFC Core Project/PFC Core Project/Packages/com.pfc.ugs.remotecfg",
+
+    "_section_4": "========== DATA & PERSISTENCE ==========",
+
+    "com.pfc.save":                 "file:../../80 - PFC Core Project/PFC Core Project/Packages/com.pfc.save",
+    "com.pfc.cloudsave":            "file:../../80 - PFC Core Project/PFC Core Project/Packages/com.pfc.cloudsave",
+    "com.pfc.migration":            "file:../../80 - PFC Core Project/PFC Core Project/Packages/com.pfc.migration",
+
+    "_section_5": "========== PLATFORM & UX ==========",
+
+    "com.pfc.connectivity":         "file:../../80 - PFC Core Project/PFC Core Project/Packages/com.pfc.connectivity",
+    "com.pfc.haptics":              "file:../../80 - PFC Core Project/PFC Core Project/Packages/com.pfc.haptics",
+    "com.pfc.notifications":        "file:../../80 - PFC Core Project/PFC Core Project/Packages/com.pfc.notifications",
+    "com.pfc.review":               "file:../../80 - PFC Core Project/PFC Core Project/Packages/com.pfc.review",
+    "com.pfc.update":               "file:../../80 - PFC Core Project/PFC Core Project/Packages/com.pfc.update",
+    "com.pfc.ratelimit":            "file:../../80 - PFC Core Project/PFC Core Project/Packages/com.pfc.ratelimit",
+
+    "_section_6": "========== ADAPTERS & UTILITIES ==========",
+
+    "com.pfc.adapters":             "file:../../80 - PFC Core Project/PFC Core Project/Packages/com.pfc.adapters",
+    "com.pfc.debug":                "file:../../80 - PFC Core Project/PFC Core Project/Packages/com.pfc.debug",
+    "com.pfc.engagement":           "file:../../80 - PFC Core Project/PFC Core Project/Packages/com.pfc.engagement",
+    "com.pfc.screenshot":           "file:../../80 - PFC Core Project/PFC Core Project/Packages/com.pfc.screenshot",
+
+    "_section_7": "========== REQUIRED UNITY PACKAGES ==========",
+
+    "com.unity.purchasing":              "5.1.2",
+    "com.unity.mobile.notifications":    "2.4.2",
+    "com.unity.remote-config":           "4.2.4",
+    "com.unity.services.analytics":      "6.2.0",
+    "com.unity.services.cloudsave":      "3.4.0",
+    "com.unity.services.leaderboards":   "2.3.3",
+    "com.unity.inputsystem":             "1.17.0"
+  }
+}

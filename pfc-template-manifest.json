@@ -1,0 +1,60 @@
+{
+  "_comment": "=== PFC Core Template Manifest ===",
+  "_comment2": "Copy the packages you need into your project's Packages/manifest.json",
+  "_comment3": "Option A: Git URL (recommended for teams)",
+  "_comment4": "Option B: Local path (for solo dev on same machine)",
+
+  "dependencies": {
+
+    "_section_1": "========== PFC CORE (Required) ==========",
+
+    "com.pfc.core":                "https://github.com/somendra1221/games_core.git?path=Packages/com.pfc.core#master",
+    "com.pfc.config":              "https://github.com/somendra1221/games_core.git?path=Packages/com.pfc.config#master",
+
+    "_section_2": "========== ADS & MONETIZATION ==========",
+
+    "com.pfc.ads.appodeal":        "https://github.com/somendra1221/games_core.git?path=Packages/com.pfc.ads.appodeal#master",
+    "com.pfc.iap":                 "https://github.com/somendra1221/games_core.git?path=Packages/com.pfc.iap#master",
+    "com.pfc.gdpr":                "https://github.com/somendra1221/games_core.git?path=Packages/com.pfc.gdpr#master",
+    "com.pfc.consent":             "https://github.com/somendra1221/games_core.git?path=Packages/com.pfc.consent#master",
+
+    "_section_3": "========== UNITY GAMING SERVICES ==========",
+
+    "com.pfc.ugs.core":            "https://github.com/somendra1221/games_core.git?path=Packages/com.pfc.ugs.core#master",
+    "com.pfc.ugs.analytics":       "https://github.com/somendra1221/games_core.git?path=Packages/com.pfc.ugs.analytics#master",
+    "com.pfc.ugs.leaderboards":    "https://github.com/somendra1221/games_core.git?path=Packages/com.pfc.ugs.leaderboards#master",
+    "com.pfc.ugs.remotecfg":       "https://github.com/somendra1221/games_core.git?path=Packages/com.pfc.ugs.remotecfg#master",
+
+    "_section_4": "========== DATA & PERSISTENCE ==========",
+
+    "com.pfc.save":                 "https://github.com/somendra1221/games_core.git?path=Packages/com.pfc.save#master",
+    "com.pfc.cloudsave":            "https://github.com/somendra1221/games_core.git?path=Packages/com.pfc.cloudsave#master",
+    "com.pfc.migration":            "https://github.com/somendra1221/games_core.git?path=Packages/com.pfc.migration#master",
+
+    "_section_5": "========== PLATFORM & UX ==========",
+
+    "com.pfc.connectivity":         "https://github.com/somendra1221/games_core.git?path=Packages/com.pfc.connectivity#master",
+    "com.pfc.haptics":              "https://github.com/somendra1221/games_core.git?path=Packages/com.pfc.haptics#master",
+    "com.pfc.notifications":        "https://github.com/somendra1221/games_core.git?path=Packages/com.pfc.notifications#master",
+    "com.pfc.review":               "https://github.com/somendra1221/games_core.git?path=Packages/com.pfc.review#master",
+    "com.pfc.update":               "https://github.com/somendra1221/games_core.git?path=Packages/com.pfc.update#master",
+    "com.pfc.ratelimit":            "https://github.com/somendra1221/games_core.git?path=Packages/com.pfc.ratelimit#master",
+
+    "_section_6": "========== ADAPTERS & UTILITIES ==========",
+
+    "com.pfc.adapters":             "https://github.com/somendra1221/games_core.git?path=Packages/com.pfc.adapters#master",
+    "com.pfc.debug":                "https://github.com/somendra1221/games_core.git?path=Packages/com.pfc.debug#master",
+    "com.pfc.engagement":           "https://github.com/somendra1221/games_core.git?path=Packages/com.pfc.engagement#master",
+    "com.pfc.screenshot":           "https://github.com/somendra1221/games_core.git?path=Packages/com.pfc.screenshot#master",
+
+    "_section_7": "========== REQUIRED UNITY PACKAGES ==========",
+
+    "com.unity.purchasing":              "5.1.2",
+    "com.unity.mobile.notifications":    "2.4.2",
+    "com.unity.remote-config":           "4.2.4",
+    "com.unity.services.analytics":      "6.2.0",
+    "com.unity.services.cloudsave":      "3.4.0",
+    "com.unity.services.leaderboards":   "2.3.3",
+    "com.unity.inputsystem":             "1.17.0"
+  }
+}
