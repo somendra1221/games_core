@@ -1,0 +1,8 @@
+{
+  "name": "com.pfc.screenshot",
+  "version": "1.0.0",
+  "displayName": "PFC Screenshot Capture",
+  "description": "Screenshot capture and share utility",
+  "unity": "2022.3",
+  "dependencies": {}
+}
