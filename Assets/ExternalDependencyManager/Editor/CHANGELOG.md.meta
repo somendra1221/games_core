@@ -1,12 +1,12 @@
 fileFormatVersion: 2
-guid: ff38baa7337e404f8a2bb7852f8f731a
+guid: aba4ee01c6d145f7bf2d944d892f709a
 labels:
-- gvh
-- gvh_version-1.2.187
+- gvh_version-1.2.186
 - gvhp_exportpath-ExternalDependencyManager/Editor/CHANGELOG.md
+- gvh
 timeCreated: 1584567712
 licenseType: Pro
 TextScriptImporter:
-  userData:
-  assetBundleName:
-  assetBundleVariant:
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
