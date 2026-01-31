@@ -1,3 +1,4 @@
+using UnityEngine.Scripting;
 using System.Threading;
 using System.Threading.Tasks;
 using PFC.Core;
@@ -9,6 +10,7 @@ namespace PFC.Analytics
     /// <summary>
     /// Bootstrap module for analytics.
     /// </summary>
+    [Preserve]
     public class AnalyticsBootstrapModule : IBootstrapModule
     {
         public int Priority => 30; // Analytics phase (after UGS Core)
@@ -20,7 +22,7 @@ namespace PFC.Analytics
 #if PFC_HAS_CONFIG
             if (!PFC.Config.FeatureManager.IsAnalyticsEnabled)
             {
-                Debug.Log("[PFC.Analytics] Analytics disabled in config, skipping.");
+                UnityEngine.Debug.Log("[PFC.Analytics] Analytics disabled in config, skipping.");
                 return true;
             }
 #endif
@@ -33,7 +35,7 @@ namespace PFC.Analytics
             if (success)
             {
                 analyticsService.StartSession();
-                Debug.Log("[PFC.Analytics] Analytics initialized and session started.");
+                UnityEngine.Debug.Log("[PFC.Analytics] Analytics initialized and session started.");
             }
 
             return success;
@@ -41,7 +43,7 @@ namespace PFC.Analytics
 
         public void OnInitializationFailed()
         {
-            Debug.LogError("[PFC.Analytics] Analytics initialization failed.");
+            UnityEngine.Debug.LogError("[PFC.Analytics] Analytics initialization failed.");
         }
     }
 }

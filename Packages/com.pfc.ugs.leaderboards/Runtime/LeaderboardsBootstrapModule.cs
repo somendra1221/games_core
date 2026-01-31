@@ -1,3 +1,4 @@
+using UnityEngine.Scripting;
 using System.Threading;
 using System.Threading.Tasks;
 using PFC.Core;
@@ -9,6 +10,7 @@ namespace PFC.Leaderboards
     /// <summary>
     /// Bootstrap module for leaderboards.
     /// </summary>
+    [Preserve]
     public class LeaderboardsBootstrapModule : IBootstrapModule
     {
         public int Priority => 35; // After Analytics (30), before Remote Config (40)
@@ -20,7 +22,7 @@ namespace PFC.Leaderboards
 #if PFC_HAS_CONFIG
             if (!PFC.Config.FeatureManager.IsLeaderboardsEnabled)
             {
-                Debug.Log("[PFC.Leaderboards] Leaderboards disabled in config, skipping.");
+                UnityEngine.Debug.Log("[PFC.Leaderboards] Leaderboards disabled in config, skipping.");
                 return true;
             }
 #endif
@@ -31,13 +33,13 @@ namespace PFC.Leaderboards
             // Process any pending offline scores
             await service.ProcessOfflineQueueAsync();
 
-            Debug.Log("[PFC.Leaderboards] Leaderboards initialized.");
+            UnityEngine.Debug.Log("[PFC.Leaderboards] Leaderboards initialized.");
             return true;
         }
 
         public void OnInitializationFailed()
         {
-            Debug.LogError("[PFC.Leaderboards] Leaderboards initialization failed.");
+            UnityEngine.Debug.LogError("[PFC.Leaderboards] Leaderboards initialization failed.");
         }
     }
 }

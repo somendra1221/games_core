@@ -1,3 +1,4 @@
+using UnityEngine.Scripting;
 using System.Threading;
 using System.Threading.Tasks;
 using PFC.Core;
@@ -9,6 +10,7 @@ namespace PFC.RemoteConfig
     /// <summary>
     /// Bootstrap module for Remote Config.
     /// </summary>
+    [Preserve]
     public class RemoteConfigBootstrapModule : IBootstrapModule
     {
         public int Priority => 40; // Remote Config phase
@@ -20,7 +22,7 @@ namespace PFC.RemoteConfig
 #if PFC_HAS_CONFIG
             if (!PFC.Config.FeatureManager.IsRemoteConfigEnabled)
             {
-                Debug.Log("[PFC.RemoteConfig] Remote Config disabled in config, skipping.");
+                UnityEngine.Debug.Log("[PFC.RemoteConfig] Remote Config disabled in config, skipping.");
                 return true;
             }
 #endif
@@ -33,11 +35,11 @@ namespace PFC.RemoteConfig
 
             if (success)
             {
-                Debug.Log("[PFC.RemoteConfig] Remote Config initialized and fetched.");
+                UnityEngine.Debug.Log("[PFC.RemoteConfig] Remote Config initialized and fetched.");
             }
             else
             {
-                Debug.LogWarning("[PFC.RemoteConfig] Remote Config fetch failed, using cached/defaults.");
+                UnityEngine.Debug.LogWarning("[PFC.RemoteConfig] Remote Config fetch failed, using cached/defaults.");
             }
 
             // Return true even if fetch failed - we can use cached values
@@ -46,7 +48,7 @@ namespace PFC.RemoteConfig
 
         public void OnInitializationFailed()
         {
-            Debug.LogError("[PFC.RemoteConfig] Remote Config initialization failed.");
+            UnityEngine.Debug.LogError("[PFC.RemoteConfig] Remote Config initialization failed.");
         }
     }
 }

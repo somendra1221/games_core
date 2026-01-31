@@ -1,3 +1,4 @@
+using UnityEngine.Scripting;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -14,6 +15,7 @@ namespace PFC.Leaderboards
     /// <summary>
     /// UGS Leaderboards service implementation with offline queue support.
     /// </summary>
+    [Preserve]
     [Service(typeof(ILeaderboardsService))]
     public class UGSLeaderboardsService : ILeaderboardsService
     {
@@ -48,19 +50,19 @@ namespace PFC.Leaderboards
             try
             {
                 await LeaderboardsService.Instance.AddPlayerScoreAsync(leaderboardId, score);
-                Debug.Log($"[PFC.Leaderboards] Submitted score: {leaderboardId} = {score}");
+                UnityEngine.Debug.Log($"[PFC.Leaderboards] Submitted score: {leaderboardId} = {score}");
                 OnScoreSubmitted?.Invoke(leaderboardId, score);
                 return LeaderboardResult.Succeeded();
             }
             catch (Exception ex)
             {
-                Debug.LogWarning($"[PFC.Leaderboards] Submit failed, queuing offline: {ex.Message}");
+                UnityEngine.Debug.LogWarning($"[PFC.Leaderboards] Submit failed, queuing offline: {ex.Message}");
                 _offlineQueue.Enqueue(leaderboardId, score);
                 OnError?.Invoke(ex.Message);
                 return LeaderboardResult.Queued();
             }
 #else
-            Debug.Log($"[PFC.Leaderboards] Mock submit: {leaderboardId} = {score}");
+            UnityEngine.Debug.Log($"[PFC.Leaderboards] Mock submit: {leaderboardId} = {score}");
             OnScoreSubmitted?.Invoke(leaderboardId, score);
             return await Task.FromResult(LeaderboardResult.Succeeded());
 #endif
@@ -84,7 +86,7 @@ namespace PFC.Leaderboards
             }
             catch (Exception ex)
             {
-                Debug.LogWarning($"[PFC.Leaderboards] Get player score failed: {ex.Message}");
+                UnityEngine.Debug.LogWarning($"[PFC.Leaderboards] Get player score failed: {ex.Message}");
                 return LeaderboardResult<LeaderboardEntry>.Failed(ex.Message);
             }
 #else
@@ -112,7 +114,7 @@ namespace PFC.Leaderboards
                 {
                     Offset = offset,
                     TotalCount = result.Total,
-                    HasMore = offset + result.Results.Count < result.Total
+                    HasMore = offset + result.Results.Count < result.Total,
                 };
 
                 foreach (var entry in result.Results)
@@ -131,7 +133,7 @@ namespace PFC.Leaderboards
             }
             catch (Exception ex)
             {
-                Debug.LogWarning($"[PFC.Leaderboards] Get scores failed: {ex.Message}");
+                UnityEngine.Debug.LogWarning($"[PFC.Leaderboards] Get scores failed: {ex.Message}");
                 return LeaderboardResult<LeaderboardPage>.Failed(ex.Message);
             }
 #else
@@ -163,7 +165,7 @@ namespace PFC.Leaderboards
                 var options = new GetPlayerRangeOptions { RangeLimit = range };
                 var result = await LeaderboardsService.Instance.GetPlayerRangeAsync(leaderboardId, options);
 
-                var page = new LeaderboardPage { TotalCount = result.Total };
+                var page = new LeaderboardPage { TotalCount = result.Results?.Count ?? 0 };
 
                 foreach (var entry in result.Results)
                 {
@@ -181,7 +183,7 @@ namespace PFC.Leaderboards
             }
             catch (Exception ex)
             {
-                Debug.LogWarning($"[PFC.Leaderboards] Get scores around player failed: {ex.Message}");
+                UnityEngine.Debug.LogWarning($"[PFC.Leaderboards] Get scores around player failed: {ex.Message}");
                 return LeaderboardResult<LeaderboardPage>.Failed(ex.Message);
             }
 #else
@@ -211,7 +213,7 @@ namespace PFC.Leaderboards
             };
             _achievementsCache[achievementId] = achievement;
 
-            Debug.Log($"[PFC.Leaderboards] Achievement unlocked: {achievementId}");
+            UnityEngine.Debug.Log($"[PFC.Leaderboards] Achievement unlocked: {achievementId}");
             OnAchievementUnlocked?.Invoke(achievementId);
 
             return await Task.FromResult(AchievementResult.Succeeded(newlyUnlocked: true));
@@ -244,7 +246,7 @@ namespace PFC.Leaderboards
                 achievement.IsUnlocked = true;
                 achievement.UnlockedAt = DateTime.UtcNow;
                 newlyUnlocked = true;
-                Debug.Log($"[PFC.Leaderboards] Achievement unlocked: {achievementId}");
+                UnityEngine.Debug.Log($"[PFC.Leaderboards] Achievement unlocked: {achievementId}");
                 OnAchievementUnlocked?.Invoke(achievementId);
             }
 
@@ -264,7 +266,7 @@ namespace PFC.Leaderboards
                 return;
             }
 
-            Debug.Log($"[PFC.Leaderboards] Processing {_offlineQueue.Count} offline scores...");
+            UnityEngine.Debug.Log($"[PFC.Leaderboards] Processing {_offlineQueue.Count} offline scores...");
 
             var pending = _offlineQueue.GetPendingScores();
             foreach (var score in pending)
@@ -274,13 +276,13 @@ namespace PFC.Leaderboards
                 {
                     await LeaderboardsService.Instance.AddPlayerScoreAsync(score.LeaderboardId, score.Score);
                     _offlineQueue.Remove(score.LeaderboardId);
-                    Debug.Log($"[PFC.Leaderboards] Submitted queued score: {score.LeaderboardId} = {score.Score}");
+                    UnityEngine.Debug.Log($"[PFC.Leaderboards] Submitted queued score: {score.LeaderboardId} = {score.Score}");
                     OnScoreSubmitted?.Invoke(score.LeaderboardId, score.Score);
                 }
                 catch (Exception ex)
                 {
                     _offlineQueue.IncrementRetry(score.LeaderboardId);
-                    Debug.LogWarning($"[PFC.Leaderboards] Failed to submit queued score: {ex.Message}");
+                    UnityEngine.Debug.LogWarning($"[PFC.Leaderboards] Failed to submit queued score: {ex.Message}");
                 }
 #else
                 _offlineQueue.Remove(score.LeaderboardId);

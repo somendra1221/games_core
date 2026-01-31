@@ -1,3 +1,4 @@
+using UnityEngine.Scripting;
 using System.Threading;
 using System.Threading.Tasks;
 using PFC.Core;
@@ -9,6 +10,7 @@ namespace PFC.UGS.Core
     /// <summary>
     /// Bootstrap module for UGS Core and Authentication.
     /// </summary>
+    [Preserve]
     public class UGSCoreBootstrapModule : IBootstrapModule
     {
         public int Priority => 20; // UGS Core phase
@@ -24,12 +26,12 @@ namespace PFC.UGS.Core
 
             if (result.Success)
             {
-                Debug.Log($"[PFC.UGS] Core initialized. Player ID: {result.PlayerId}");
+                UnityEngine.Debug.Log($"[PFC.UGS] Core initialized. Player ID: {result.PlayerId}");
                 // Ads service user ID can be set by the consuming project
             }
             else
             {
-                Debug.LogError($"[PFC.UGS] Core initialization failed: {result.Error}");
+                UnityEngine.Debug.LogError($"[PFC.UGS] Core initialization failed: {result.Error}");
             }
 
             return result.Success;
@@ -37,7 +39,7 @@ namespace PFC.UGS.Core
 
         public void OnInitializationFailed()
         {
-            Debug.LogError("[PFC.UGS] UGS Core initialization failed.");
+            UnityEngine.Debug.LogError("[PFC.UGS] UGS Core initialization failed.");
         }
     }
 }

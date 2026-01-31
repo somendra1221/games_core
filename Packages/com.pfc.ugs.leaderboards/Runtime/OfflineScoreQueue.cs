@@ -67,7 +67,7 @@ namespace PFC.Leaderboards
             }
 
             Save();
-            Debug.Log($"[PFC.Leaderboards] Queued offline score: {leaderboardId} = {score}");
+            UnityEngine.Debug.Log($"[PFC.Leaderboards] Queued offline score: {leaderboardId} = {score}");
         }
 
         /// <summary>
@@ -109,7 +109,7 @@ namespace PFC.Leaderboards
             if (removed > 0)
             {
                 Save();
-                Debug.LogWarning($"[PFC.Leaderboards] Pruned {removed} scores that exceeded max retries.");
+                UnityEngine.Debug.LogWarning($"[PFC.Leaderboards] Pruned {removed} scores that exceeded max retries.");
             }
         }
 
@@ -139,7 +139,7 @@ namespace PFC.Leaderboards
             }
             catch (Exception ex)
             {
-                Debug.LogWarning($"[PFC.Leaderboards] Failed to load offline queue: {ex.Message}");
+                UnityEngine.Debug.LogWarning($"[PFC.Leaderboards] Failed to load offline queue: {ex.Message}");
                 _pendingScores = new List<PendingScore>();
             }
         }
@@ -154,7 +154,7 @@ namespace PFC.Leaderboards
             }
             catch (Exception ex)
             {
-                Debug.LogError($"[PFC.Leaderboards] Failed to save offline queue: {ex.Message}");
+                UnityEngine.Debug.LogError($"[PFC.Leaderboards] Failed to save offline queue: {ex.Message}");
             }
         }
     }

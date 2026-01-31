@@ -1,3 +1,4 @@
+using UnityEngine.Scripting;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -10,9 +11,7 @@ using Unity.Services.Analytics;
 
 namespace PFC.Analytics
 {
-    /// <summary>
-    /// UGS Analytics implementation of IAnalyticsService.
-    /// </summary>
+    [Preserve]
     [Service(typeof(IAnalyticsService))]
     public class UGSAnalyticsService : IAnalyticsService
     {
@@ -26,22 +25,20 @@ namespace PFC.Analytics
 #if PFC_UGS && UNITY_ANALYTICS
             try
             {
-                // Analytics is auto-initialized with UGS Core
-                // Just need to start collection
                 AnalyticsService.Instance.StartDataCollection();
-                UserId = Unity.Services.Authentication.AuthenticationService.Instance.PlayerId;
+                UserId = SystemInfo.deviceUniqueIdentifier;
                 IsInitialized = true;
-                Debug.Log("[PFC.Analytics] UGS Analytics initialized.");
+                UnityEngine.Debug.Log("[PFC.Analytics] UGS Analytics initialized.");
                 return true;
             }
             catch (System.Exception ex)
             {
-                Debug.LogError($"[PFC.Analytics] Failed to initialize: {ex.Message}");
+                UnityEngine.Debug.LogError($"[PFC.Analytics] Failed to initialize: {ex.Message}");
                 return false;
             }
 #else
             IsInitialized = true;
-            Debug.Log("[PFC.Analytics] Running in stub mode (UGS not available).");
+            UnityEngine.Debug.Log("[PFC.Analytics] Running in stub mode (UGS not available).");
             return await Task.FromResult(true);
 #endif
         }
@@ -58,14 +55,17 @@ namespace PFC.Analytics
 
             if (parameters == null || parameters.Count == 0)
             {
-                AnalyticsService.Instance.CustomData(eventName, new Dictionary<string, object>());
+                AnalyticsService.Instance.RecordEvent(eventName);
             }
             else
             {
-                AnalyticsService.Instance.CustomData(eventName, parameters);
+                var e = new CustomEvent(eventName);
+                foreach (var kvp in parameters)
+                    e.Add(kvp.Key, kvp.Value);
+                AnalyticsService.Instance.RecordEvent(e);
             }
 #else
-            Debug.Log($"[PFC.Analytics] Event: {eventName}");
+            UnityEngine.Debug.Log($"[PFC.Analytics] Event: {eventName}");
 #endif
         }
 
@@ -105,10 +105,7 @@ namespace PFC.Analytics
             TrackEvent(AnalyticsEvents.LevelFail, parameters);
         }
 
-        public void TrackTutorialStart()
-        {
-            TrackEvent(AnalyticsEvents.TutorialStart);
-        }
+        public void TrackTutorialStart() => TrackEvent(AnalyticsEvents.TutorialStart);
 
         public void TrackTutorialStep(int step, string stepName = null)
         {
@@ -122,10 +119,7 @@ namespace PFC.Analytics
             TrackEvent(AnalyticsEvents.TutorialStep, parameters);
         }
 
-        public void TrackTutorialComplete()
-        {
-            TrackEvent(AnalyticsEvents.TutorialComplete);
-        }
+        public void TrackTutorialComplete() => TrackEvent(AnalyticsEvents.TutorialComplete);
 
         public void TrackTutorialSkip(int atStep)
         {
@@ -208,29 +202,19 @@ namespace PFC.Analytics
 
         public void SetUserProperty(string key, string value)
         {
-#if PFC_UGS && UNITY_ANALYTICS
-            // UGS Analytics doesn't have direct user properties, use custom event
             TrackEvent("user_property_set", new Dictionary<string, object>
             {
                 { "property_name", key },
                 { "property_value", value }
             });
-#endif
         }
 
         public void SetUserProperty(string key, int value) => SetUserProperty(key, value.ToString());
         public void SetUserProperty(string key, float value) => SetUserProperty(key, value.ToString());
         public void SetUserProperty(string key, bool value) => SetUserProperty(key, value.ToString());
 
-        public void StartSession()
-        {
-            TrackEvent(AnalyticsEvents.SessionStart);
-        }
-
-        public void EndSession()
-        {
-            TrackEvent(AnalyticsEvents.SessionEnd);
-        }
+        public void StartSession() => TrackEvent(AnalyticsEvents.SessionStart);
+        public void EndSession() => TrackEvent(AnalyticsEvents.SessionEnd);
 
         public void Flush()
         {

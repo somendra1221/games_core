@@ -1,3 +1,4 @@
+using UnityEngine.Scripting;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
@@ -14,6 +15,7 @@ namespace PFC.UGS.Core
     /// <summary>
     /// UGS Authentication service implementation.
     /// </summary>
+    [Preserve]
     [Service(typeof(IAuthService))]
     public class UGSAuthService : IAuthService
     {
@@ -64,22 +66,22 @@ namespace PFC.UGS.Core
                               string.IsNullOrEmpty(AuthenticationService.Instance.PlayerName);
                 IsInitialized = true;
 
-                Debug.Log($"[PFC.UGS] Signed in as {PlayerId} (new player: {IsNewPlayer})");
+                UnityEngine.Debug.Log($"[PFC.UGS] Signed in as {PlayerId} (new player: {IsNewPlayer})");
                 return AuthResult.Succeeded(PlayerId, IsNewPlayer);
             }
             catch (AuthenticationException ex)
             {
-                Debug.LogError($"[PFC.UGS] Authentication failed: {ex.Message}");
+                UnityEngine.Debug.LogError($"[PFC.UGS] Authentication failed: {ex.Message}");
                 return AuthResult.Failed(ex.Message);
             }
             catch (RequestFailedException ex)
             {
-                Debug.LogError($"[PFC.UGS] Request failed: {ex.Message}");
+                UnityEngine.Debug.LogError($"[PFC.UGS] Request failed: {ex.Message}");
                 return AuthResult.Failed(ex.Message);
             }
             catch (Exception ex)
             {
-                Debug.LogError($"[PFC.UGS] Sign-in failed: {ex.Message}");
+                UnityEngine.Debug.LogError($"[PFC.UGS] Sign-in failed: {ex.Message}");
                 return AuthResult.Failed(ex.Message);
             }
 #else
@@ -89,7 +91,7 @@ namespace PFC.UGS.Core
             IsNewPlayer = true;
             IsInitialized = true;
 
-            Debug.Log($"[PFC.UGS] Mock sign-in as {_mockPlayerId}");
+            UnityEngine.Debug.Log($"[PFC.UGS] Mock sign-in as {_mockPlayerId}");
             OnSignInStateChanged?.Invoke(true);
 
             return await Task.FromResult(AuthResult.Succeeded(_mockPlayerId, true));
@@ -115,12 +117,12 @@ namespace PFC.UGS.Core
             try
             {
                 await AuthenticationService.Instance.DeleteAccountAsync();
-                Debug.Log("[PFC.UGS] Account deleted.");
+                UnityEngine.Debug.Log("[PFC.UGS] Account deleted.");
                 return true;
             }
             catch (Exception ex)
             {
-                Debug.LogError($"[PFC.UGS] Failed to delete account: {ex.Message}");
+                UnityEngine.Debug.LogError($"[PFC.UGS] Failed to delete account: {ex.Message}");
                 return false;
             }
 #else
@@ -133,19 +135,19 @@ namespace PFC.UGS.Core
 #if PFC_UGS && UNITY_SERVICES_AUTH
         private void HandleSignedIn()
         {
-            Debug.Log("[PFC.UGS] User signed in.");
+            UnityEngine.Debug.Log("[PFC.UGS] User signed in.");
             OnSignInStateChanged?.Invoke(true);
         }
 
         private void HandleSignedOut()
         {
-            Debug.Log("[PFC.UGS] User signed out.");
+            UnityEngine.Debug.Log("[PFC.UGS] User signed out.");
             OnSignInStateChanged?.Invoke(false);
         }
 
         private void HandleSessionExpired()
         {
-            Debug.LogWarning("[PFC.UGS] Session expired.");
+            UnityEngine.Debug.LogWarning("[PFC.UGS] Session expired.");
             OnSessionExpired?.Invoke();
         }
 #endif

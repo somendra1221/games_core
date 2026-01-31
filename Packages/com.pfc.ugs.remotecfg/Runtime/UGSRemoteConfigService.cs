@@ -1,3 +1,4 @@
+using UnityEngine.Scripting;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -14,6 +15,7 @@ namespace PFC.RemoteConfig
     /// <summary>
     /// UGS Remote Config service implementation.
     /// </summary>
+    [Preserve]
     [Service(typeof(IRemoteConfigService))]
     public class UGSRemoteConfigService : IRemoteConfigService
     {
@@ -55,14 +57,14 @@ namespace PFC.RemoteConfig
                 LastFetchTime = DateTime.UtcNow;
                 SaveCachedConfig();
 
-                Debug.Log("[PFC.RemoteConfig] Config fetched successfully.");
+                UnityEngine.Debug.Log("[PFC.RemoteConfig] Config fetched successfully.");
                 OnConfigFetched?.Invoke();
 
                 return true;
             }
             catch (Exception ex)
             {
-                Debug.LogWarning($"[PFC.RemoteConfig] Fetch failed: {ex.Message}");
+                UnityEngine.Debug.LogWarning($"[PFC.RemoteConfig] Fetch failed: {ex.Message}");
                 OnConfigFetchFailed?.Invoke(ex.Message);
                 return false;
             }
@@ -78,7 +80,7 @@ namespace PFC.RemoteConfig
             LastFetchTime = DateTime.UtcNow;
             IsFetching = false;
 
-            Debug.Log("[PFC.RemoteConfig] Mock config fetch completed.");
+            UnityEngine.Debug.Log("[PFC.RemoteConfig] Mock config fetch completed.");
             OnConfigFetched?.Invoke();
 
             return true;
@@ -90,7 +92,7 @@ namespace PFC.RemoteConfig
         {
             if (response.status == ConfigRequestStatus.Success)
             {
-                Debug.Log($"[PFC.RemoteConfig] Fetch completed. Origin: {response.requestOrigin}");
+                UnityEngine.Debug.Log($"[PFC.RemoteConfig] Fetch completed. Origin: {response.requestOrigin}");
             }
         }
 
@@ -164,12 +166,12 @@ namespace PFC.RemoteConfig
 #if PFC_UGS && UNITY_REMOTE_CONFIG
             if (IsInitialized)
             {
-                var json = RemoteConfigService.Instance.appConfig.GetJson(key);
-                if (!string.IsNullOrEmpty(json))
+                var remoteJson = RemoteConfigService.Instance.appConfig.GetJson(key);
+                if (!string.IsNullOrEmpty(remoteJson))
                 {
                     try
                     {
-                        return JsonUtility.FromJson<T>(json);
+                        return JsonUtility.FromJson<T>(remoteJson);
                     }
                     catch
                     {
@@ -178,11 +180,11 @@ namespace PFC.RemoteConfig
                 }
             }
 #endif
-            if (_cachedConfig.TryGetValue(key, out var value) && value is string json)
+            if (_cachedConfig.TryGetValue(key, out var value) && value is string cachedJson)
             {
                 try
                 {
-                    return JsonUtility.FromJson<T>(json);
+                    return JsonUtility.FromJson<T>(cachedJson);
                 }
                 catch
                 {
@@ -251,7 +253,7 @@ namespace PFC.RemoteConfig
             }
             catch (Exception ex)
             {
-                Debug.LogWarning($"[PFC.RemoteConfig] Failed to cache config: {ex.Message}");
+                UnityEngine.Debug.LogWarning($"[PFC.RemoteConfig] Failed to cache config: {ex.Message}");
             }
 #endif
         }
