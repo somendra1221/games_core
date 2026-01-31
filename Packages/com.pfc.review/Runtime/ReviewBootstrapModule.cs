@@ -1,3 +1,4 @@
+using UnityEngine.Scripting;
 using System.Threading;
 using System.Threading.Tasks;
 using PFC.Core;
@@ -9,6 +10,7 @@ namespace PFC.Review
     /// <summary>
     /// Bootstrap module for in-app review.
     /// </summary>
+    [Preserve]
     public class ReviewBootstrapModule : IBootstrapModule
     {
         public int Priority => 60; // Optional phase
@@ -20,7 +22,7 @@ namespace PFC.Review
 #if PFC_HAS_CONFIG
             if (!PFC.Config.FeatureManager.IsReviewEnabled)
             {
-                Debug.Log("[PFC.Review] Review disabled in config, skipping.");
+                UnityEngine.Debug.Log("[PFC.Review] Review disabled in config, skipping.");
                 return Task.FromResult(true);
             }
 #endif
@@ -31,13 +33,13 @@ namespace PFC.Review
             // Track session start
             service.OnSessionStart();
 
-            Debug.Log("[PFC.Review] Review service initialized.");
+            UnityEngine.Debug.Log("[PFC.Review] Review service initialized.");
             return Task.FromResult(true);
         }
 
         public void OnInitializationFailed()
         {
-            Debug.LogError("[PFC.Review] Review initialization failed.");
+            UnityEngine.Debug.LogError("[PFC.Review] Review initialization failed.");
         }
     }
 }

@@ -20,11 +20,11 @@ namespace PFC.Migration.Shims
             // Fallback: just log
             if (parameters != null && parameters.Count > 0)
             {
-                Debug.Log($"[AnalyticsShim] Event: {eventName} | Params: {DictToString(parameters)}");
+                UnityEngine.Debug.Log($"[AnalyticsShim] Event: {eventName} | Params: {DictToString(parameters)}");
             }
             else
             {
-                Debug.Log($"[AnalyticsShim] Event: {eventName}");
+                UnityEngine.Debug.Log($"[AnalyticsShim] Event: {eventName}");
             }
         }
 
@@ -33,7 +33,7 @@ namespace PFC.Migration.Shims
         /// </summary>
         public static void TrackScreenView(string screenName)
         {
-            Debug.Log($"[AnalyticsShim] Screen: {screenName}");
+            UnityEngine.Debug.Log($"[AnalyticsShim] Screen: {screenName}");
         }
 
         /// <summary>
@@ -41,7 +41,7 @@ namespace PFC.Migration.Shims
         /// </summary>
         public static void TrackLevelStart(int levelNumber, string levelName = null)
         {
-            Debug.Log($"[AnalyticsShim] Level Start: {levelNumber} ({levelName ?? "unnamed"})");
+            UnityEngine.Debug.Log($"[AnalyticsShim] Level Start: {levelNumber} ({levelName ?? "unnamed"})");
         }
 
         /// <summary>
@@ -49,7 +49,7 @@ namespace PFC.Migration.Shims
         /// </summary>
         public static void TrackLevelComplete(int levelNumber, int score = 0, float duration = 0)
         {
-            Debug.Log($"[AnalyticsShim] Level Complete: {levelNumber} | Score: {score} | Duration: {duration}s");
+            UnityEngine.Debug.Log($"[AnalyticsShim] Level Complete: {levelNumber} | Score: {score} | Duration: {duration}s");
         }
 
         /// <summary>
@@ -57,7 +57,7 @@ namespace PFC.Migration.Shims
         /// </summary>
         public static void TrackLevelFail(int levelNumber, string reason = null)
         {
-            Debug.Log($"[AnalyticsShim] Level Fail: {levelNumber} | Reason: {reason ?? "unknown"}");
+            UnityEngine.Debug.Log($"[AnalyticsShim] Level Fail: {levelNumber} | Reason: {reason ?? "unknown"}");
         }
 
         /// <summary>
@@ -65,12 +65,12 @@ namespace PFC.Migration.Shims
         /// </summary>
         public static void TrackTutorialStart()
         {
-            Debug.Log("[AnalyticsShim] Tutorial Start");
+            UnityEngine.Debug.Log("[AnalyticsShim] Tutorial Start");
         }
 
         public static void TrackTutorialComplete()
         {
-            Debug.Log("[AnalyticsShim] Tutorial Complete");
+            UnityEngine.Debug.Log("[AnalyticsShim] Tutorial Complete");
         }
 
         /// <summary>
@@ -78,7 +78,7 @@ namespace PFC.Migration.Shims
         /// </summary>
         public static void TrackPurchase(string productId, decimal price, string currency, bool success)
         {
-            Debug.Log($"[AnalyticsShim] Purchase: {productId} | {price} {currency} | Success: {success}");
+            UnityEngine.Debug.Log($"[AnalyticsShim] Purchase: {productId} | {price} {currency} | Success: {success}");
         }
 
         private static string DictToString(Dictionary<string, object> dict)

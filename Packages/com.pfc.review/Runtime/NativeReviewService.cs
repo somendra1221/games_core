@@ -1,3 +1,4 @@
+using UnityEngine.Scripting;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
@@ -13,6 +14,7 @@ namespace PFC.Review
     /// <summary>
     /// Native in-app review implementation.
     /// </summary>
+    [Preserve]
     [Service(typeof(IReviewService))]
     public class NativeReviewService : IReviewService
     {
@@ -157,7 +159,7 @@ namespace PFC.Review
             }
             catch (Exception ex)
             {
-                Debug.LogError($"[PFC.Review] Android review failed: {ex.Message}");
+                UnityEngine.Debug.LogError($"[PFC.Review] Android review failed: {ex.Message}");
                 return ReviewResult.Failed(ex.Message);
             }
 #elif UNITY_IOS
@@ -171,11 +173,11 @@ namespace PFC.Review
             }
             catch (Exception ex)
             {
-                Debug.LogError($"[PFC.Review] iOS review failed: {ex.Message}");
+                UnityEngine.Debug.LogError($"[PFC.Review] iOS review failed: {ex.Message}");
                 return ReviewResult.Failed(ex.Message);
             }
 #else
-            Debug.Log("[PFC.Review] Review requested (not available on this platform).");
+            UnityEngine.Debug.Log("[PFC.Review] Review requested (not available on this platform).");
             RecordReviewRequest();
             var mockResult = ReviewResult.Succeeded(false);
             OnReviewComplete?.Invoke(mockResult);

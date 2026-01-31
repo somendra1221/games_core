@@ -85,7 +85,7 @@ namespace PFC.Migration.Adapters
             }
             catch (Exception ex)
             {
-                Debug.LogError($"[PFC.Migration] Error loading {key}: {ex.Message}");
+                UnityEngine.Debug.LogError($"[PFC.Migration] Error loading {key}: {ex.Message}");
                 return Task.FromResult(SaveResult<T>.Failed(SaveError.Unknown, ex.Message));
             }
         }
@@ -110,7 +110,7 @@ namespace PFC.Migration.Adapters
             }
             catch (Exception ex)
             {
-                Debug.LogError($"[PFC.Migration] Error saving {key}: {ex.Message}");
+                UnityEngine.Debug.LogError($"[PFC.Migration] Error saving {key}: {ex.Message}");
                 return Task.FromResult(false);
             }
         }

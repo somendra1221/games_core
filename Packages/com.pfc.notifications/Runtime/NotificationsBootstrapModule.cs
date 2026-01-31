@@ -1,3 +1,4 @@
+using UnityEngine.Scripting;
 using System.Threading;
 using System.Threading.Tasks;
 using PFC.Core;
@@ -9,6 +10,7 @@ namespace PFC.Notifications
     /// <summary>
     /// Bootstrap module for local notifications.
     /// </summary>
+    [Preserve]
     public class NotificationsBootstrapModule : IBootstrapModule
     {
         public int Priority => 60; // Optional phase
@@ -20,7 +22,7 @@ namespace PFC.Notifications
 #if PFC_HAS_CONFIG
             if (!PFC.Config.FeatureManager.IsNotificationsEnabled)
             {
-                Debug.Log("[PFC.Notifications] Notifications disabled in config, skipping.");
+                UnityEngine.Debug.Log("[PFC.Notifications] Notifications disabled in config, skipping.");
                 return Task.FromResult(true);
             }
 #endif
@@ -28,13 +30,13 @@ namespace PFC.Notifications
             var service = new UnityNotificationService();
             ServiceLocator.Register<INotificationService>(service);
 
-            Debug.Log("[PFC.Notifications] Notification service initialized.");
+            UnityEngine.Debug.Log("[PFC.Notifications] Notification service initialized.");
             return Task.FromResult(true);
         }
 
         public void OnInitializationFailed()
         {
-            Debug.LogError("[PFC.Notifications] Notification initialization failed.");
+            UnityEngine.Debug.LogError("[PFC.Notifications] Notification initialization failed.");
         }
     }
 }

@@ -71,7 +71,7 @@ namespace PFC.Save
                     if (File.Exists(backupPath))
                     {
                         filePath = backupPath;
-                        Debug.LogWarning($"[PFC.Save] Primary save not found, loading from backup: {key}");
+                        UnityEngine.Debug.LogWarning($"[PFC.Save] Primary save not found, loading from backup: {key}");
                     }
                     else
                     {
@@ -111,12 +111,12 @@ namespace PFC.Save
             }
             catch (IOException ex)
             {
-                Debug.LogError($"[PFC.Save] IO error loading {key}: {ex.Message}");
+                UnityEngine.Debug.LogError($"[PFC.Save] IO error loading {key}: {ex.Message}");
                 return SaveResult<T>.Failed(SaveError.IOError, ex.Message);
             }
             catch (Exception ex)
             {
-                Debug.LogError($"[PFC.Save] Error loading {key}: {ex.Message}");
+                UnityEngine.Debug.LogError($"[PFC.Save] Error loading {key}: {ex.Message}");
                 return SaveResult<T>.Failed(SaveError.Unknown, ex.Message);
             }
         }
@@ -146,12 +146,12 @@ namespace PFC.Save
             }
             catch (IOException ex)
             {
-                Debug.LogError($"[PFC.Save] IO error saving {key}: {ex.Message}");
+                UnityEngine.Debug.LogError($"[PFC.Save] IO error saving {key}: {ex.Message}");
                 return false;
             }
             catch (Exception ex)
             {
-                Debug.LogError($"[PFC.Save] Error saving {key}: {ex.Message}");
+                UnityEngine.Debug.LogError($"[PFC.Save] Error saving {key}: {ex.Message}");
                 return false;
             }
         }
@@ -173,7 +173,7 @@ namespace PFC.Save
             }
             catch (Exception ex)
             {
-                Debug.LogError($"[PFC.Save] Error deleting {key}: {ex.Message}");
+                UnityEngine.Debug.LogError($"[PFC.Save] Error deleting {key}: {ex.Message}");
                 return Task.FromResult(false);
             }
         }
@@ -205,7 +205,7 @@ namespace PFC.Save
             }
             catch (Exception ex)
             {
-                Debug.LogError($"[PFC.Save] Error getting keys: {ex.Message}");
+                UnityEngine.Debug.LogError($"[PFC.Save] Error getting keys: {ex.Message}");
                 return Task.FromResult(Array.Empty<string>());
             }
         }
@@ -241,7 +241,7 @@ namespace PFC.Save
                 else
                 {
                     // No migration registered, assume compatible
-                    Debug.LogWarning($"[PFC.Save] No migration for {typeof(T).Name} from v{currentVersion} to v{currentVersion + 1}");
+                    UnityEngine.Debug.LogWarning($"[PFC.Save] No migration for {typeof(T).Name} from v{currentVersion} to v{currentVersion + 1}");
                     currentVersion++;
                 }
             }

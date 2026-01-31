@@ -1,3 +1,4 @@
+using UnityEngine.Scripting;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -16,6 +17,7 @@ namespace PFC.Update
     /// Google Play In-App Update implementation for Android.
     /// Requires com.google.play.appupdate package.
     /// </summary>
+    [Preserve]
     [Service(typeof(IUpdateService))]
     public class GooglePlayUpdateService : IUpdateService
     {
@@ -121,7 +123,7 @@ namespace PFC.Update
                     // Track analytics
                     TrackUpdateCheck(true);
 
-                    Debug.Log($"[PFC.Update] Update available: v{_updateInfo.VersionCode}, priority={_updateInfo.Priority}");
+                    UnityEngine.Debug.Log($"[PFC.Update] Update available: v{_updateInfo.VersionCode}, priority={_updateInfo.Priority}");
                     return UpdateCheckResult.Available(_updateInfo);
                 }
 
@@ -131,7 +133,7 @@ namespace PFC.Update
             }
             catch (Exception ex)
             {
-                Debug.LogError($"[PFC.Update] Check failed: {ex.Message}");
+                UnityEngine.Debug.LogError($"[PFC.Update] Check failed: {ex.Message}");
                 SetState(UpdateState.Failed);
                 return UpdateCheckResult.Failed(ex.Message);
             }
@@ -222,7 +224,7 @@ namespace PFC.Update
             }
             catch (Exception ex)
             {
-                Debug.LogError($"[PFC.Update] Immediate update failed: {ex.Message}");
+                UnityEngine.Debug.LogError($"[PFC.Update] Immediate update failed: {ex.Message}");
                 SetState(UpdateState.Failed);
                 return UpdateResult.Failed(UpdateResultCode.Unknown, ex.Message);
             }
@@ -284,12 +286,12 @@ namespace PFC.Update
                 SetState(UpdateState.Downloaded);
                 TrackUpdateStarted("flexible");
 
-                Debug.Log("[PFC.Update] Flexible update downloaded, ready to install.");
+                UnityEngine.Debug.Log("[PFC.Update] Flexible update downloaded, ready to install.");
                 return UpdateResult.Succeeded();
             }
             catch (Exception ex)
             {
-                Debug.LogError($"[PFC.Update] Flexible update failed: {ex.Message}");
+                UnityEngine.Debug.LogError($"[PFC.Update] Flexible update failed: {ex.Message}");
                 SetState(UpdateState.Failed);
                 return UpdateResult.Failed(UpdateResultCode.Unknown, ex.Message);
             }
@@ -304,7 +306,7 @@ namespace PFC.Update
 #if GOOGLE_PLAY_APPUPDATE
             if (State != UpdateState.Downloaded)
             {
-                Debug.LogWarning("[PFC.Update] Cannot complete update, not in Downloaded state.");
+                UnityEngine.Debug.LogWarning("[PFC.Update] Cannot complete update, not in Downloaded state.");
                 return;
             }
 
@@ -319,11 +321,11 @@ namespace PFC.Update
                 }
 
                 // App will restart if successful
-                Debug.Log("[PFC.Update] Completing flexible update...");
+                UnityEngine.Debug.Log("[PFC.Update] Completing flexible update...");
             }
             catch (Exception ex)
             {
-                Debug.LogError($"[PFC.Update] Complete update failed: {ex.Message}");
+                UnityEngine.Debug.LogError($"[PFC.Update] Complete update failed: {ex.Message}");
                 SetState(UpdateState.Failed);
             }
 #else

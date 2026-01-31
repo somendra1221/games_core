@@ -1,3 +1,4 @@
+using UnityEngine.Scripting;
 using System.Threading;
 using System.Threading.Tasks;
 using PFC.Core;
@@ -9,6 +10,7 @@ namespace PFC.Update
     /// <summary>
     /// Bootstrap module for in-app update service.
     /// </summary>
+    [Preserve]
     public class UpdateBootstrapModule : IBootstrapModule
     {
         public int Priority => 55; // After remote config (40), before optional phase (60)
@@ -20,7 +22,7 @@ namespace PFC.Update
 #if PFC_HAS_CONFIG
             if (!PFC.Config.FeatureManager.IsUpdateEnabled)
             {
-                Debug.Log("[PFC.Update] Update service disabled in config, skipping.");
+                UnityEngine.Debug.Log("[PFC.Update] Update service disabled in config, skipping.");
                 return true;
             }
 #endif
@@ -32,7 +34,7 @@ namespace PFC.Update
 #elif UNITY_IOS
             service = new AppStoreUpdateService();
 #else
-            Debug.Log("[PFC.Update] Update service not available on this platform.");
+            UnityEngine.Debug.Log("[PFC.Update] Update service not available on this platform.");
             return true;
 #endif
 
@@ -54,24 +56,24 @@ namespace PFC.Update
                 var result = await service.CheckForUpdateAsync(cancellationToken);
                 if (result.Success && result.UpdateAvailable)
                 {
-                    Debug.Log($"[PFC.Update] Update available: {result.Info.Version}");
+                    UnityEngine.Debug.Log($"[PFC.Update] Update available: {result.Info.Version}");
 
                     // If force update is required, trigger immediate update
                     if (result.Info.ShouldForceUpdate)
                     {
-                        Debug.LogWarning("[PFC.Update] Force update required!");
+                        UnityEngine.Debug.LogWarning("[PFC.Update] Force update required!");
                         // The game should handle this by showing an update dialog
                     }
                 }
             }
 
-            Debug.Log("[PFC.Update] Update service initialized.");
+            UnityEngine.Debug.Log("[PFC.Update] Update service initialized.");
             return true;
         }
 
         public void OnInitializationFailed()
         {
-            Debug.LogError("[PFC.Update] Update service initialization failed.");
+            UnityEngine.Debug.LogError("[PFC.Update] Update service initialization failed.");
         }
     }
 }

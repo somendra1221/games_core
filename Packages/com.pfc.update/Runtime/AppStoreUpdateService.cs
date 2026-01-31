@@ -1,3 +1,4 @@
+using UnityEngine.Scripting;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -12,6 +13,7 @@ namespace PFC.Update
     /// App Store version check implementation for iOS.
     /// Uses iTunes Lookup API to check for updates and redirects to App Store.
     /// </summary>
+    [Preserve]
     [Service(typeof(IUpdateService))]
     public class AppStoreUpdateService : IUpdateService
     {
@@ -128,7 +130,7 @@ namespace PFC.Update
                     SetState(UpdateState.UpdateAvailable);
                     TrackUpdateCheck(true);
 
-                    Debug.Log($"[PFC.Update] Update available: v{storeVersion} (current: v{currentVersion})");
+                    UnityEngine.Debug.Log($"[PFC.Update] Update available: v{storeVersion} (current: v{currentVersion})");
                     return UpdateCheckResult.Available(_updateInfo);
                 }
 
@@ -138,7 +140,7 @@ namespace PFC.Update
             }
             catch (Exception ex)
             {
-                Debug.LogError($"[PFC.Update] Check failed: {ex.Message}");
+                UnityEngine.Debug.LogError($"[PFC.Update] Check failed: {ex.Message}");
                 SetState(UpdateState.Failed);
                 return UpdateCheckResult.Failed(ex.Message);
             }

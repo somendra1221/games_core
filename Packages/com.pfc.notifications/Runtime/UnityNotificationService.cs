@@ -1,3 +1,4 @@
+using UnityEngine.Scripting;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -19,6 +20,7 @@ namespace PFC.Notifications
     /// Local notification service using Unity Mobile Notifications.
     /// Requires com.unity.mobile.notifications package.
     /// </summary>
+    [Preserve]
     [Service(typeof(INotificationService))]
     public class UnityNotificationService : INotificationService
     {
@@ -171,7 +173,7 @@ namespace PFC.Notifications
         {
             if (!IsAvailable || !HasPermission)
             {
-                Debug.LogWarning("[PFC.Notifications] Cannot schedule: not available or no permission.");
+                UnityEngine.Debug.LogWarning("[PFC.Notifications] Cannot schedule: not available or no permission.");
                 return -1;
             }
 
@@ -221,7 +223,7 @@ namespace PFC.Notifications
 
             // Analytics tracking can be done by the consuming project
 
-            Debug.Log($"[PFC.Notifications] Scheduled notification {notification.Id}: {notification.Title}");
+            UnityEngine.Debug.Log($"[PFC.Notifications] Scheduled notification {notification.Id}: {notification.Title}");
             return notification.Id;
         }
 
@@ -236,7 +238,7 @@ namespace PFC.Notifications
 #endif
 
             _scheduledNotifications.Remove(notificationId);
-            Debug.Log($"[PFC.Notifications] Cancelled notification {notificationId}");
+            UnityEngine.Debug.Log($"[PFC.Notifications] Cancelled notification {notificationId}");
         }
 
         public void CancelAll()
@@ -250,7 +252,7 @@ namespace PFC.Notifications
 #endif
 
             _scheduledNotifications.Clear();
-            Debug.Log("[PFC.Notifications] Cancelled all notifications");
+            UnityEngine.Debug.Log("[PFC.Notifications] Cancelled all notifications");
         }
 
         public NotificationData[] GetScheduled()

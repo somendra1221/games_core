@@ -1,3 +1,4 @@
+using UnityEngine.Scripting;
 using System.Threading;
 using System.Threading.Tasks;
 using PFC.Core;
@@ -9,6 +10,7 @@ namespace PFC.Debug
     /// <summary>
     /// Bootstrap module for debug overlay.
     /// </summary>
+    [Preserve]
     public class DebugBootstrapModule : IBootstrapModule
     {
         public int Priority => 70; // Last, after all other services

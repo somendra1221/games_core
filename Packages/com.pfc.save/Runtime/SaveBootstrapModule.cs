@@ -1,3 +1,4 @@
+using UnityEngine.Scripting;
 using System.Threading;
 using System.Threading.Tasks;
 using PFC.Core;
@@ -9,6 +10,7 @@ namespace PFC.Save
     /// <summary>
     /// Bootstrap module that initializes the save system.
     /// </summary>
+    [Preserve]
     public class SaveBootstrapModule : IBootstrapModule
     {
         public int Priority => 15; // After Config (10), before UGS (20)
@@ -20,7 +22,7 @@ namespace PFC.Save
             // Check if save provider is already registered (e.g., by migration adapter)
             if (ServiceLocator.IsRegistered<ISaveProvider>())
             {
-                Debug.Log("[PFC.Save] Save provider already registered (likely by migration adapter).");
+                UnityEngine.Debug.Log("[PFC.Save] Save provider already registered (likely by migration adapter).");
                 return Task.FromResult(true);
             }
 
@@ -43,14 +45,14 @@ namespace PFC.Save
             );
 
             ServiceLocator.Register<ISaveProvider>(provider);
-            Debug.Log($"[PFC.Save] Initialized JsonSaveProvider v{version}");
+            UnityEngine.Debug.Log($"[PFC.Save] Initialized JsonSaveProvider v{version}");
 
             return Task.FromResult(true);
         }
 
         public void OnInitializationFailed()
         {
-            Debug.LogError("[PFC.Save] Save system initialization failed.");
+            UnityEngine.Debug.LogError("[PFC.Save] Save system initialization failed.");
         }
     }
 }

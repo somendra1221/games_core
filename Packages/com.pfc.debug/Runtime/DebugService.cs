@@ -1,3 +1,4 @@
+using UnityEngine.Scripting;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,6 +10,7 @@ namespace PFC.Debug
     /// <summary>
     /// Debug service implementation.
     /// </summary>
+    [Preserve]
     [Service(typeof(IDebugService))]
     public class DebugService : IDebugService
     {
