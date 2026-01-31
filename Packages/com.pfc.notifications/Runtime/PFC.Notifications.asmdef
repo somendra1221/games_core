@@ -1,0 +1,33 @@
+{
+    "name": "PFC.Notifications",
+    "rootNamespace": "PFC.Notifications",
+    "references": [
+        "PFC.Core",
+        "PFC.Config",
+        "Unity.Notifications.Android",
+        "Unity.Notifications.iOS"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "PFC_NOTIFS",
+        "UNITY_NOTIFICATIONS"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.mobile.notifications",
+            "expression": "2.0.0",
+            "define": "UNITY_NOTIFICATIONS"
+        },
+        {
+            "name": "com.pfc.config",
+            "expression": "1.0.0",
+            "define": "PFC_HAS_CONFIG"
+        }
+    ],
+    "noEngineReferences": false
+}

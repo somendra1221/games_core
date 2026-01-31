@@ -1,0 +1,19 @@
+{
+    "name": "PFC.Debug.Editor",
+    "rootNamespace": "PFC.Debug.Editor",
+    "references": [
+        "PFC.Core",
+        "PFC.Debug"
+    ],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "PFC_DEBUG"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

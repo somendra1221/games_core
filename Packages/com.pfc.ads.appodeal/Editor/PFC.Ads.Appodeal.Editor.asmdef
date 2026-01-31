@@ -1,0 +1,20 @@
+{
+    "name": "PFC.Ads.Appodeal.Editor",
+    "rootNamespace": "PFC.Ads.Editor",
+    "references": [
+        "PFC.Core",
+        "PFC.Config",
+        "PFC.Ads.Appodeal"
+    ],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "PFC_APPODEAL"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

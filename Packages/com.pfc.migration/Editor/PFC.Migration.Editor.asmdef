@@ -1,0 +1,17 @@
+{
+    "name": "PFC.Migration.Editor",
+    "rootNamespace": "PFC.Migration.Editor",
+    "references": [
+        "PFC.Core",
+        "PFC.Migration"
+    ],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

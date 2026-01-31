@@ -1,0 +1,17 @@
+{
+    "name": "com.pfc.ugs.leaderboards",
+    "version": "1.0.0",
+    "displayName": "PFC Leaderboards",
+    "description": "Leaderboards and achievements with offline queue support",
+    "unity": "2022.3",
+    "keywords": ["pfc", "leaderboards", "achievements", "ugs", "scores"],
+    "author": {
+        "name": "PFC Games",
+        "url": "https://pfcgames.com"
+    },
+    "dependencies": {
+        "com.pfc.core": "1.0.0",
+        "com.pfc.ugs.core": "1.0.0",
+        "com.pfc.save": "1.0.0"
+    }
+}

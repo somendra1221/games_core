@@ -1,0 +1,38 @@
+{
+    "name": "PFC.Review",
+    "rootNamespace": "PFC.Review",
+    "references": [
+        "PFC.Core",
+        "PFC.Config",
+        "PFC.Save",
+        "Google.Play.Review",
+        "Google.Play.Common"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "PFC_REVIEW"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.pfc.ugs.analytics",
+            "expression": "1.0.0",
+            "define": "PFC_HAS_ANALYTICS"
+        },
+        {
+            "name": "com.pfc.save",
+            "expression": "1.0.0",
+            "define": "PFC_HAS_SAVE"
+        },
+        {
+            "name": "com.google.play.review",
+            "expression": "1.0.0",
+            "define": "GOOGLE_PLAY_REVIEW"
+        }
+    ],
+    "noEngineReferences": false
+}

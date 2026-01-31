@@ -1,0 +1,20 @@
+{
+    "name": "PFC.IAP.Editor",
+    "rootNamespace": "PFC.IAP.Editor",
+    "references": [
+        "PFC.Core",
+        "PFC.Config",
+        "PFC.IAP"
+    ],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "PFC_IAP"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

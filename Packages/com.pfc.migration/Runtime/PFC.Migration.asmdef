@@ -1,0 +1,24 @@
+{
+    "name": "PFC.Migration",
+    "rootNamespace": "PFC.Migration",
+    "references": [
+        "PFC.Core",
+        "PFC.Save",
+        "PFC.Config"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [
+        {
+            "name": "com.pfc.config",
+            "expression": "1.0.0",
+            "define": "PFC_HAS_CONFIG"
+        }
+    ],
+    "noEngineReferences": false
+}

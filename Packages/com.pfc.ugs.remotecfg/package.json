@@ -1,0 +1,16 @@
+{
+    "name": "com.pfc.ugs.remotecfg",
+    "version": "1.0.0",
+    "displayName": "PFC Remote Config",
+    "description": "Remote configuration and feature flags via Unity Remote Config",
+    "unity": "2022.3",
+    "keywords": ["pfc", "remote-config", "feature-flags", "ugs", "ab-testing"],
+    "author": {
+        "name": "PFC Games",
+        "url": "https://pfcgames.com"
+    },
+    "dependencies": {
+        "com.pfc.core": "1.0.0",
+        "com.pfc.ugs.core": "1.0.0"
+    }
+}

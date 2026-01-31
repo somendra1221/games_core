@@ -1,0 +1,32 @@
+{
+    "name": "PFC.IAP",
+    "rootNamespace": "PFC.IAP",
+    "references": [
+        "PFC.Core",
+        "PFC.Config",
+        "Unity.Purchasing"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "PFC_IAP",
+        "UNITY_PURCHASING"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.purchasing",
+            "expression": "4.0.0",
+            "define": "UNITY_PURCHASING"
+        },
+        {
+            "name": "com.pfc.ugs.analytics",
+            "expression": "1.0.0",
+            "define": "PFC_HAS_ANALYTICS"
+        }
+    ],
+    "noEngineReferences": false
+}

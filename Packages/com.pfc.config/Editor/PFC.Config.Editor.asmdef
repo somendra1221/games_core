@@ -1,0 +1,17 @@
+{
+    "name": "PFC.Config.Editor",
+    "rootNamespace": "PFC.Config.Editor",
+    "references": [
+        "PFC.Core",
+        "PFC.Config"
+    ],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

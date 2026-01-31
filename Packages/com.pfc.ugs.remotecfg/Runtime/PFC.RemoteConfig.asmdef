@@ -1,0 +1,27 @@
+{
+    "name": "PFC.RemoteConfig",
+    "rootNamespace": "PFC.RemoteConfig",
+    "references": [
+        "PFC.Core",
+        "PFC.UGS.Core",
+        "Unity.RemoteConfig.Runtime"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "PFC_UGS",
+        "UNITY_SERVICES_CORE"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.remote-config",
+            "expression": "1.0.0",
+            "define": "UNITY_REMOTE_CONFIG"
+        }
+    ],
+    "noEngineReferences": false
+}

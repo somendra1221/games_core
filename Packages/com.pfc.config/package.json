@@ -1,0 +1,15 @@
+{
+    "name": "com.pfc.config",
+    "version": "1.0.0",
+    "displayName": "PFC Config",
+    "description": "Game configuration system with ScriptableObject-based settings and feature flags",
+    "unity": "2022.3",
+    "keywords": ["pfc", "config", "settings", "feature-flags"],
+    "author": {
+        "name": "PFC Games",
+        "url": "https://pfcgames.com"
+    },
+    "dependencies": {
+        "com.pfc.core": "1.0.0"
+    }
+}

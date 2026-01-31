@@ -1,0 +1,19 @@
+{
+    "name": "PFC.Review.Editor",
+    "rootNamespace": "PFC.Review.Editor",
+    "references": [
+        "PFC.Core",
+        "PFC.Review"
+    ],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "PFC_REVIEW"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

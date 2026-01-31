@@ -1,0 +1,15 @@
+{
+    "name": "com.pfc.gdpr",
+    "version": "1.0.0",
+    "displayName": "PFC GDPR",
+    "description": "GDPR compliance helper - data export and deletion.",
+    "unity": "6000.0",
+    "dependencies": {
+        "com.pfc.core": "1.0.0",
+        "com.pfc.config": "1.0.0"
+    },
+    "keywords": ["pfc", "gdpr", "privacy", "compliance", "data"],
+    "author": {
+        "name": "PFC Games"
+    }
+}

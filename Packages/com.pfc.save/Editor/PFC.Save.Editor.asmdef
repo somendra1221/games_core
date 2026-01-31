@@ -1,0 +1,17 @@
+{
+    "name": "PFC.Save.Editor",
+    "rootNamespace": "PFC.Save.Editor",
+    "references": [
+        "PFC.Core",
+        "PFC.Save"
+    ],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

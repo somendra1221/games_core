@@ -1,0 +1,32 @@
+{
+    "name": "PFC.Update",
+    "rootNamespace": "PFC.Update",
+    "references": [
+        "PFC.Core",
+        "PFC.Config",
+        "Google.Play.AppUpdate",
+        "Google.Play.Common"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "PFC_UPDATE"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.pfc.config",
+            "expression": "1.0.0",
+            "define": "PFC_HAS_CONFIG"
+        },
+        {
+            "name": "com.google.play.appupdate",
+            "expression": "1.0.0",
+            "define": "GOOGLE_PLAY_APPUPDATE"
+        }
+    ],
+    "noEngineReferences": false
+}

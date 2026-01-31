@@ -1,0 +1,20 @@
+{
+    "name": "PFC.UGS.Core.Editor",
+    "rootNamespace": "PFC.UGS.Core.Editor",
+    "references": [
+        "PFC.Core",
+        "PFC.Config",
+        "PFC.UGS.Core"
+    ],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "PFC_UGS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

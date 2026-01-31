@@ -1,0 +1,13 @@
+{
+    "name": "com.pfc.core",
+    "version": "1.0.0",
+    "displayName": "PFC Core",
+    "description": "Core utilities, Bootstrap system, and Service Locator for PFC game framework",
+    "unity": "2022.3",
+    "keywords": ["pfc", "core", "bootstrap", "service-locator"],
+    "author": {
+        "name": "PFC Games",
+        "url": "https://pfcgames.com"
+    },
+    "dependencies": {}
+}

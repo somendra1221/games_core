@@ -1,0 +1,15 @@
+{
+    "name": "com.pfc.save",
+    "version": "1.0.0",
+    "displayName": "PFC Save",
+    "description": "Save system with ISaveProvider interface, JSON file persistence, and migration support",
+    "unity": "2022.3",
+    "keywords": ["pfc", "save", "persistence", "json"],
+    "author": {
+        "name": "PFC Games",
+        "url": "https://pfcgames.com"
+    },
+    "dependencies": {
+        "com.pfc.core": "1.0.0"
+    }
+}

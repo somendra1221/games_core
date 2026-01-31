@@ -1,0 +1,19 @@
+{
+    "name": "PFC.Leaderboards.Editor",
+    "rootNamespace": "PFC.Leaderboards.Editor",
+    "references": [
+        "PFC.Core",
+        "PFC.Leaderboards"
+    ],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "PFC_UGS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

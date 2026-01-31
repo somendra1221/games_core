@@ -1,0 +1,15 @@
+{
+    "name": "com.pfc.debug",
+    "version": "1.0.0",
+    "displayName": "PFC Debug",
+    "description": "Debug overlay, service inspector, and cheat tools",
+    "unity": "2022.3",
+    "keywords": ["pfc", "debug", "overlay", "console", "cheats"],
+    "author": {
+        "name": "PFC Games",
+        "url": "https://pfcgames.com"
+    },
+    "dependencies": {
+        "com.pfc.core": "1.0.0"
+    }
+}

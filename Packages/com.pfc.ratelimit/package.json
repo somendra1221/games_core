@@ -1,0 +1,14 @@
+{
+    "name": "com.pfc.ratelimit",
+    "version": "1.0.0",
+    "displayName": "PFC Rate Limit",
+    "description": "Cooldown and rate limiting utility for timers, energy systems, etc.",
+    "unity": "6000.0",
+    "dependencies": {
+        "com.pfc.core": "1.0.0"
+    },
+    "keywords": ["pfc", "ratelimit", "cooldown", "timer", "energy"],
+    "author": {
+        "name": "PFC Games"
+    }
+}

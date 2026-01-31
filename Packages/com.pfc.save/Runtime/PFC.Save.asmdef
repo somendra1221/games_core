@@ -1,0 +1,16 @@
+{
+    "name": "PFC.Save",
+    "rootNamespace": "PFC.Save",
+    "references": [
+        "PFC.Core"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

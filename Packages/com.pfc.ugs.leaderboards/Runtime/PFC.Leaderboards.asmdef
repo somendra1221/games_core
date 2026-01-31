@@ -1,0 +1,28 @@
+{
+    "name": "PFC.Leaderboards",
+    "rootNamespace": "PFC.Leaderboards",
+    "references": [
+        "PFC.Core",
+        "PFC.UGS.Core",
+        "PFC.Save",
+        "Unity.Services.Leaderboards"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "PFC_UGS",
+        "UNITY_SERVICES_CORE"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.services.leaderboards",
+            "expression": "1.0.0",
+            "define": "UNITY_LEADERBOARDS"
+        }
+    ],
+    "noEngineReferences": false
+}

@@ -1,0 +1,38 @@
+{
+    "name": "PFC.Ads.Appodeal",
+    "rootNamespace": "PFC.Ads",
+    "references": [
+        "PFC.Core",
+        "PFC.Config",
+        "AppodealStack.Monetization.Api",
+        "AppodealStack.Monetization.Common"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "PFC_APPODEAL",
+        "APPODEAL_SDK"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.pfc.config",
+            "expression": "1.0.0",
+            "define": "PFC_HAS_CONFIG"
+        },
+        {
+            "name": "com.pfc.ugs.analytics",
+            "expression": "1.0.0",
+            "define": "PFC_HAS_ANALYTICS"
+        },
+        {
+            "name": "com.unity.ads.ios-support",
+            "expression": "1.0.0",
+            "define": "UNITY_IOS_ATT_SUPPORT"
+        }
+    ],
+    "noEngineReferences": false
+}

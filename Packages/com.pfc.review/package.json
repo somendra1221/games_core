@@ -1,0 +1,16 @@
+{
+    "name": "com.pfc.review",
+    "version": "1.0.0",
+    "displayName": "PFC Review",
+    "description": "In-app review prompts with smart triggering",
+    "unity": "2022.3",
+    "keywords": ["pfc", "review", "rating", "app-store", "play-store"],
+    "author": {
+        "name": "PFC Games",
+        "url": "https://pfcgames.com"
+    },
+    "dependencies": {
+        "com.pfc.core": "1.0.0",
+        "com.pfc.config": "1.0.0"
+    }
+}

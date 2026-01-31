@@ -1,0 +1,16 @@
+{
+    "name": "com.pfc.migration",
+    "version": "1.0.0",
+    "displayName": "PFC Migration",
+    "description": "Adapters and shims for migrating legacy game templates to PFC Core",
+    "unity": "2022.3",
+    "keywords": ["pfc", "migration", "adapter", "legacy", "backwards-compatibility"],
+    "author": {
+        "name": "PFC Games",
+        "url": "https://pfcgames.com"
+    },
+    "dependencies": {
+        "com.pfc.core": "1.0.0",
+        "com.pfc.save": "1.0.0"
+    }
+}

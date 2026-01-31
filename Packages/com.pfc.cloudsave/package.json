@@ -1,0 +1,15 @@
+{
+    "name": "com.pfc.cloudsave",
+    "version": "1.0.0",
+    "displayName": "PFC Cloud Save",
+    "description": "UGS Cloud Save integration for cross-device save sync.",
+    "unity": "6000.0",
+    "dependencies": {
+        "com.pfc.core": "1.0.0",
+        "com.pfc.connectivity": "1.0.0"
+    },
+    "keywords": ["pfc", "cloud", "save", "sync", "ugs"],
+    "author": {
+        "name": "PFC Games"
+    }
+}

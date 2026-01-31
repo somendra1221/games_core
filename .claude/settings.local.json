@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dir /b \"f:\\\\Unity Projects\\\\80 - PFC Core Project\\\\PFC Core Project\\\\Assets\")",
+      "Bash(dir /b \"f:\\\\Unity Projects\\\\80 - PFC Core Project\\\\PFC Core Project\\\\Packages\")",
+      "Bash(dir /s /b \"f:\\\\Unity Projects\\\\80 - PFC Core Project\\\\PFC Core Project\\\\Library\\\\PackageCache\")",
+      "Bash(findstr:*)"
+    ]
+  }
+}

@@ -1,0 +1,19 @@
+{
+    "name": "PFC.Update.Editor",
+    "rootNamespace": "PFC.Update.Editor",
+    "references": [
+        "PFC.Core",
+        "PFC.Update"
+    ],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "PFC_UPDATE"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

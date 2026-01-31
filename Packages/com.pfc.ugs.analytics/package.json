@@ -1,0 +1,16 @@
+{
+    "name": "com.pfc.ugs.analytics",
+    "version": "1.0.0",
+    "displayName": "PFC Analytics",
+    "description": "Unified analytics service with standard events and UGS Analytics integration",
+    "unity": "2022.3",
+    "keywords": ["pfc", "analytics", "ugs", "events", "tracking"],
+    "author": {
+        "name": "PFC Games",
+        "url": "https://pfcgames.com"
+    },
+    "dependencies": {
+        "com.pfc.core": "1.0.0",
+        "com.pfc.ugs.core": "1.0.0"
+    }
+}

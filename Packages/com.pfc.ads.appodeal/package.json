@@ -1,0 +1,16 @@
+{
+    "name": "com.pfc.ads.appodeal",
+    "version": "1.0.0",
+    "displayName": "PFC Ads (Appodeal)",
+    "description": "Appodeal ads wrapper with IAdsService interface. Requires Appodeal SDK in main project.",
+    "unity": "2022.3",
+    "keywords": ["pfc", "ads", "appodeal", "monetization", "rewarded", "interstitial", "banner"],
+    "author": {
+        "name": "PFC Games",
+        "url": "https://pfcgames.com"
+    },
+    "dependencies": {
+        "com.pfc.core": "1.0.0",
+        "com.pfc.config": "1.0.0"
+    }
+}

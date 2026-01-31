@@ -1,0 +1,14 @@
+{
+    "name": "com.pfc.connectivity",
+    "version": "1.0.0",
+    "displayName": "PFC Connectivity",
+    "description": "Network connectivity monitoring service for PFC games.",
+    "unity": "6000.0",
+    "dependencies": {
+        "com.pfc.core": "1.0.0"
+    },
+    "keywords": ["pfc", "connectivity", "network", "offline"],
+    "author": {
+        "name": "PFC Games"
+    }
+}

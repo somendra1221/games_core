@@ -1,0 +1,19 @@
+{
+    "name": "PFC.Notifications.Editor",
+    "rootNamespace": "PFC.Notifications.Editor",
+    "references": [
+        "PFC.Core",
+        "PFC.Notifications"
+    ],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "PFC_NOTIFS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,0 +1,23 @@
+{
+    "name": "PFC.GDPR",
+    "rootNamespace": "PFC.GDPR",
+    "references": [
+        "PFC.Core",
+        "PFC.Config"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [
+        {
+            "name": "com.pfc.config",
+            "expression": "1.0.0",
+            "define": "PFC_HAS_CONFIG"
+        }
+    ],
+    "noEngineReferences": false
+}

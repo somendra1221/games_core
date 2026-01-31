@@ -1,0 +1,14 @@
+{
+    "name": "com.pfc.adapters",
+    "version": "1.0.0",
+    "displayName": "PFC Adapters",
+    "description": "Base adapter classes for integrating existing game systems with PFC services.",
+    "unity": "6000.0",
+    "dependencies": {
+        "com.pfc.core": "1.0.0"
+    },
+    "keywords": ["pfc", "adapters", "integration", "migration"],
+    "author": {
+        "name": "PFC Games"
+    }
+}

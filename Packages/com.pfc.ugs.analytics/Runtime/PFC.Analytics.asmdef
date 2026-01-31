@@ -1,0 +1,27 @@
+{
+    "name": "PFC.Analytics",
+    "rootNamespace": "PFC.Analytics",
+    "references": [
+        "PFC.Core",
+        "PFC.UGS.Core",
+        "Unity.Services.Analytics"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "PFC_UGS",
+        "UNITY_SERVICES_CORE"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.services.analytics",
+            "expression": "1.0.0",
+            "define": "UNITY_ANALYTICS"
+        }
+    ],
+    "noEngineReferences": false
+}

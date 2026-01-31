@@ -1,0 +1,27 @@
+{
+    "name": "PFC.CloudSave",
+    "rootNamespace": "PFC.CloudSave",
+    "references": [
+        "PFC.Core",
+        "PFC.Connectivity",
+        "Unity.Services.CloudSave"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "PFC_CLOUDSAVE",
+        "UGS_CLOUDSAVE"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.services.cloudsave",
+            "expression": "3.0.0",
+            "define": "UGS_CLOUDSAVE"
+        }
+    ],
+    "noEngineReferences": false
+}

@@ -1,0 +1,38 @@
+{
+    "name": "PFC.UGS.Core",
+    "rootNamespace": "PFC.UGS.Core",
+    "references": [
+        "PFC.Core",
+        "PFC.Config",
+        "Unity.Services.Core",
+        "Unity.Services.Authentication"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "PFC_UGS",
+        "UNITY_SERVICES_CORE"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.services.core",
+            "expression": "1.0.0",
+            "define": "UNITY_SERVICES_CORE"
+        },
+        {
+            "name": "com.unity.services.core",
+            "expression": "1.4.0",
+            "define": "UNITY_SERVICES_CORE_1_4_OR_NEWER"
+        },
+        {
+            "name": "com.unity.services.authentication",
+            "expression": "1.0.0",
+            "define": "UNITY_SERVICES_AUTH"
+        }
+    ],
+    "noEngineReferences": false
+}

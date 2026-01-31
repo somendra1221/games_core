@@ -1,0 +1,19 @@
+{
+    "name": "PFC.Analytics.Editor",
+    "rootNamespace": "PFC.Analytics.Editor",
+    "references": [
+        "PFC.Core",
+        "PFC.Analytics"
+    ],
+    "includePlatforms": ["Editor"],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "PFC_UGS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
