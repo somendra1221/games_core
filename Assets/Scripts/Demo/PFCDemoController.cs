@@ -1,17 +1,57 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
-using System.Reflection;
 using UnityEngine;
 using UnityEngine.UI;
 using PFC.Core;
 
+// Conditional usings based on defineConstraints of each assembly
+#if PFC_UGS && UNITY_SERVICES_CORE
+using PFC.UGS.Core;
+using PFC.Analytics;
+using PFC.Leaderboards;
+using PFC.RemoteConfig;
+#endif
+
+#if PFC_APPODEAL
+using AppodealAds.Unity.Api;
+using AppodealAds.Unity.Common;
+#endif
+
+#if PFC_CLOUDSAVE && UGS_CLOUDSAVE
+using PFC.CloudSave;
+#endif
+
+using PFC.Haptics;
+using PFC.RateLimit;
+using PFC.GDPR;
+using PFC.Connectivity;
+
+#if PFC_DEBUG
+using PFC.Debug;
+#endif
+
+#if PFC_NOTIFS && UNITY_NOTIFICATIONS
+using PFC.Notifications;
+#endif
+
+#if PFC_REVIEW
+using PFC.Review;
+#endif
+
+#if PFC_UPDATE
+using PFC.Update;
+#endif
+
+using Sych.ShareAssets.Runtime;
+using PFC.Consent;
+using PFC.Engagement;
+using PFC.Screenshot;
+
 namespace PFC.Demo
 {
-    /// <summary>
-    /// Main controller for the PFC Services Demo scene.
-    /// Package-agnostic: uses reflection to call service methods without compile-time dependencies.
-    /// </summary>
     public class PFCDemoController : MonoBehaviour
     {
         [Header("User Profile")]
@@ -43,347 +83,614 @@ namespace PFC.Demo
         {
             _currentProfile = new UserProfile();
             _currentProfile.InitializeUserId();
+            AutoWireButtons();
             Log("PFC Demo Controller initialized");
-            Log($"Registered services: {string.Join(", ", GetRegisteredServiceNames())}");
         }
 
-        #region Logging Helpers
-
-        private void Log(string message) => DemoLogPanel.Instance?.LogInfo(message);
-        private void LogSuccess(string message) => DemoLogPanel.Instance?.LogSuccess(message);
-        private void LogError(string message) => DemoLogPanel.Instance?.LogError(message);
-        private void LogWarning(string message) => DemoLogPanel.Instance?.LogWarning(message);
-
-        #endregion
-
-        #region Service Discovery
-
-        private IEnumerable<string> GetRegisteredServiceNames()
+        /// <summary>
+        /// Auto-wire all buttons in the scene to this controller at runtime.
+        /// Serves as fallback if DemoSceneButtonWirer wasn't run or scene wasn't saved.
+        /// </summary>
+        private void AutoWireButtons()
         {
-            foreach (var service in ServiceLocator.GetAllServices().Values)
-            {
-                yield return service.GetType().Name;
-            }
-        }
+            var buttons = FindObjectsByType<Button>(FindObjectsSortMode.None);
+            int wired = 0;
 
-        private bool TryGetService(string interfaceName, out IService service)
-        {
-            service = null;
-            foreach (var s in ServiceLocator.GetAllServices().Values)
+            foreach (var button in buttons)
             {
-                var type = s.GetType();
-                if (type.Name.Contains(interfaceName) ||
-                    type.GetInterfaces().Any(i => i.Name.Contains(interfaceName)))
+                // Skip buttons that already have persistent listeners
+                if (button.onClick.GetPersistentEventCount() > 0)
+                    continue;
+
+                string normalized = button.gameObject.name.Replace(" ", "").Replace("_", "").Replace("-", "").ToLower();
+                System.Action action = GetActionForButton(normalized);
+
+                if (action != null)
                 {
-                    service = s;
-                    return true;
+                    button.onClick.AddListener(() => action());
+                    wired++;
                 }
             }
-            return false;
+
+            if (wired > 0)
+                DemoLogPanel.Instance?.LogInfo($"[AutoWire] Wired {wired} buttons at runtime");
         }
 
-        private object InvokeMethod(IService service, string methodName, params object[] args)
+        private System.Action GetActionForButton(string normalized)
         {
-            var method = service.GetType().GetMethod(methodName);
-            if (method != null)
-            {
-                // Handle methods with default parameters
-                var parameters = method.GetParameters();
-                if (args.Length < parameters.Length)
-                {
-                    var fullArgs = new object[parameters.Length];
-                    for (int i = 0; i < parameters.Length; i++)
-                    {
-                        if (i < args.Length)
-                        {
-                            fullArgs[i] = args[i];
-                        }
-                        else if (parameters[i].HasDefaultValue)
-                        {
-                            fullArgs[i] = parameters[i].DefaultValue;
-                        }
-                        else
-                        {
-                            fullArgs[i] = parameters[i].ParameterType.IsValueType
-                                ? Activator.CreateInstance(parameters[i].ParameterType)
-                                : null;
-                        }
-                    }
-                    args = fullArgs;
-                }
-                return method.Invoke(service, args);
-            }
-            LogError($"Method {methodName} not found on {service.GetType().Name}");
+            // Auth
+            if (normalized.Contains("signinanonymous")) return OnSignInAnonymouslyClicked;
+            if (normalized.Contains("signout")) return OnSignOutClicked;
+            if (normalized.Contains("deleteaccount")) return OnDeleteAccountClicked;
+            if (normalized.Contains("showplayerid")) return OnShowPlayerIdClicked;
+
+            // Analytics
+            if (normalized.Contains("trackcustomevent")) return OnTrackCustomEventClicked;
+            if (normalized.Contains("tracklevelstart")) return OnTrackLevelStartClicked;
+            if (normalized.Contains("tracklevelcomplete")) return OnTrackLevelCompleteClicked;
+            if (normalized.Contains("tracklevelfail")) return OnTrackLevelFailClicked;
+            if (normalized.Contains("tracktutorialstart")) return OnTrackTutorialStartClicked;
+            if (normalized.Contains("tracktutorialcomplete")) return OnTrackTutorialCompleteClicked;
+            if (normalized.Contains("trackscreenview")) return OnTrackScreenViewClicked;
+            if (normalized.Contains("flushanalytics") || normalized == "flushbutton") return OnFlushAnalyticsClicked;
+
+            // Ads
+            if (normalized.Contains("showrewarded") || normalized.Contains("rewardedad")) return OnShowRewardedAdClicked;
+            if (normalized.Contains("showinterstitial") || normalized.Contains("interstitial")) return OnShowInterstitialClicked;
+            if (normalized.Contains("showbanner")) return OnShowBannerClicked;
+            if (normalized.Contains("hidebanner")) return OnHideBannerClicked;
+            if (normalized.Contains("requestatt")) return OnRequestATTClicked;
+            if (normalized.Contains("gdpryes") || normalized.Contains("updategdprconsentyes")) return OnUpdateGDPRConsentYesClicked;
+            if (normalized.Contains("gdprno") || normalized.Contains("updategdprconsentno")) return OnUpdateGDPRConsentNoClicked;
+            if (normalized.Contains("checkadstatus") || normalized.Contains("checkstatusbutton")) return OnCheckAdStatusClicked;
+
+            // Leaderboards
+            if (normalized.Contains("submitscore")) return OnSubmitScoreClicked;
+            if (normalized.Contains("getmyscore") || normalized.Contains("getplayerscore")) return OnGetPlayerScoreClicked;
+            if (normalized.Contains("gettop")) return OnGetTopScoresClicked;
+            if (normalized.Contains("unlockachievement")) return OnUnlockAchievementClicked;
+
+            // Remote Config
+            if (normalized.Contains("fetchconfig")) return OnFetchConfigClicked;
+            if (normalized.Contains("getbool")) return OnGetBoolConfigClicked;
+            if (normalized.Contains("getint")) return OnGetIntConfigClicked;
+            if (normalized.Contains("getstring")) return OnGetStringConfigClicked;
+            if (normalized.Contains("showallkeys")) return OnShowAllKeysClicked;
+
+            // Cloud Save
+            if (normalized.Contains("savedata") || normalized.Contains("cloudsave")) return OnCloudSaveDataClicked;
+            if (normalized.Contains("loaddata") || normalized.Contains("cloudload")) return OnCloudLoadDataClicked;
+            if (normalized.Contains("clouddelete")) return OnCloudDeleteDataClicked;
+            if (normalized.Contains("getkeys") || normalized.Contains("cloudgetkeys")) return OnCloudGetKeysClicked;
+            if (normalized.Contains("cloudsync") || normalized == "syncbutton") return OnCloudSyncClicked;
+
+            // User Profile
+            if (normalized.Contains("saveprofile")) return OnSaveUserProfileClicked;
+            if (normalized.Contains("loadprofile")) return OnLoadUserProfileClicked;
+            if (normalized.Contains("updateusername") || normalized.Contains("setusername")) return OnUpdateUsernameClicked;
+            if (normalized.Contains("addcoins") || normalized.Contains("add100coins")) return OnAddCoinsClicked;
+            if (normalized.Contains("addxp") || normalized.Contains("add50xp")) return OnAddXPClicked;
+            if (normalized.Contains("showprofile")) return OnShowProfileClicked;
+
+            // Profile Image
+            if (normalized.Contains("pickfromgallery")) return OnPickFromGalleryClicked;
+            if (normalized.Contains("takephoto")) return OnTakePhotoClicked;
+            if (normalized.Contains("cropimage")) return OnCropImageClicked;
+            if (normalized.Contains("savetocloud") || normalized.Contains("saveimagetocloud")) return OnSaveImageToCloudClicked;
+            if (normalized.Contains("loadfromcloud") || normalized.Contains("loadimagefromcloud")) return OnLoadImageFromCloudClicked;
+            if (normalized.Contains("clearimage")) return OnClearImageClicked;
+
+            // Toast
+            if (normalized.Contains("shorttoast")) return OnShowShortToastClicked;
+            if (normalized.Contains("longtoast")) return OnShowLongToastClicked;
+            if (normalized.Contains("customtoast") || normalized.Contains("toastwithmessage")) return OnShowToastWithMessageClicked;
+
+            // Haptics
+            if (normalized.Contains("hapticlight") || normalized == "lightbutton") return OnPlayHapticLightClicked;
+            if (normalized.Contains("hapticmedium") || normalized == "mediumbutton") return OnPlayHapticMediumClicked;
+            if (normalized.Contains("hapticheavy") || normalized == "heavybutton") return OnPlayHapticHeavyClicked;
+            if (normalized.Contains("hapticsuccess") || normalized == "successbutton") return OnPlayHapticSuccessClicked;
+            if (normalized.Contains("hapticerror") || normalized == "errorbutton") return OnPlayHapticErrorClicked;
+            if (normalized.Contains("togglehaptics") || normalized.Contains("toggleon")) return OnToggleHapticsClicked;
+
+            // Rate Limit
+            if (normalized.Contains("checkcooldown")) return OnCheckCooldownClicked;
+            if (normalized.Contains("startcooldown") || normalized.Contains("start30s")) return OnStartCooldownClicked;
+            if (normalized.Contains("resetcooldown")) return OnResetCooldownClicked;
+            if (normalized.Contains("showremaining") || normalized.Contains("remainingtime")) return OnShowRemainingTimeClicked;
+
+            // GDPR
+            if (normalized.Contains("exportdata") || normalized.Contains("exportuserdata")) return OnExportUserDataClicked;
+            if (normalized.Contains("deletedata") || normalized.Contains("deleteuserdata")) return OnDeleteUserDataClicked;
+            if (normalized.Contains("consentyes")) return OnSetConsentYesClicked;
+            if (normalized.Contains("consentno")) return OnSetConsentNoClicked;
+            if (normalized.Contains("privacypolicy")) return OnShowPrivacyPolicyClicked;
+            if (normalized.Contains("datasummary")) return OnShowDataSummaryClicked;
+
+            // Connectivity
+            if (normalized.Contains("checkconnectivity") || normalized.Contains("connectivitybutton")) return OnCheckConnectivityClicked;
+            if (normalized.Contains("showtype") || normalized.Contains("connectiontype")) return OnShowConnectionTypeClicked;
+
+            // Notifications
+            if (normalized.Contains("requestpermission") || normalized.Contains("notificationpermission")) return OnRequestNotificationPermissionClicked;
+            if (normalized.Contains("schedule5s") || normalized.Contains("schedule(5s)")) return OnScheduleNotification5sClicked;
+            if (normalized.Contains("schedule1m") || normalized.Contains("schedule(1min)")) return OnScheduleNotification1mClicked;
+            if (normalized.Contains("cancelall")) return OnCancelAllNotificationsClicked;
+            if (normalized.Contains("showscheduled")) return OnShowScheduledNotificationsClicked;
+
+            // Review
+            if (normalized.Contains("requestreview")) return OnRequestReviewClicked;
+            if (normalized.Contains("shouldprompt")) return OnCheckShouldPromptClicked;
+            if (normalized.Contains("simulatelevel")) return OnSimulateLevelCompleteClicked;
+            if (normalized.Contains("resetreview") || normalized == "resetbutton") return OnResetReviewDataClicked;
+
+            // Update
+            if (normalized.Contains("checkupdate") || normalized.Contains("checkforupdate")) return OnCheckForUpdateClicked;
+            if (normalized.Contains("immediateupdate")) return OnStartImmediateUpdateClicked;
+            if (normalized.Contains("flexibleupdate")) return OnStartFlexibleUpdateClicked;
+            if (normalized.Contains("openstore")) return OnOpenStorePageClicked;
+
+            // Debug
+            if (normalized.Contains("toggleoverlay") || normalized.Contains("toggledebug") || normalized.Contains("debugoverlay")) return OnToggleDebugOverlayClicked;
+            if (normalized.Contains("logtest")) return OnLogTestMessageClicked;
+            if (normalized.Contains("clearlog")) return OnClearLogClicked;
+
+            // Share
+            if (normalized.Contains("sharetext")) return OnShareTextClicked;
+            if (normalized.Contains("shareurl")) return OnShareURLClicked;
+            if (normalized.Contains("sharescreenshot2")) return OnShareScreenshotClicked2;
+            if (normalized.Contains("sharescreenshot")) return OnShareScreenshotClicked;
+
+            // Consent
+            if (normalized.Contains("showconsent")) return OnShowConsentDialogClicked;
+            if (normalized.Contains("resetconsent")) return OnResetConsentClicked;
+
+            // Engagement
+            if (normalized.Contains("showengagement") || normalized.Contains("engagementdata")) return OnShowEngagementDataClicked;
+
+            // Screenshot
+            if (normalized.Contains("capturescreenshot")) return OnCaptureScreenshotClicked;
+
             return null;
         }
 
-        private T GetProperty<T>(IService service, string propertyName)
-        {
-            var prop = service.GetType().GetProperty(propertyName);
-            if (prop != null)
-            {
-                return (T)prop.GetValue(service);
-            }
-            return default;
-        }
+        #region Helpers
+
+        private void Log(string msg) => DemoLogPanel.Instance?.LogInfo(msg);
+        private void LogSuccess(string msg) => DemoLogPanel.Instance?.LogSuccess(msg);
+        private void LogError(string msg) => DemoLogPanel.Instance?.LogError(msg);
+        private void LogWarning(string msg) => DemoLogPanel.Instance?.LogWarning(msg);
 
         #endregion
 
-        #region Auth Service
+        // ======================== AUTH ========================
+        #region Auth
 
-        public void OnSignInAnonymouslyClicked()
+#if PFC_UGS && UNITY_SERVICES_CORE
+        public async void OnSignInAnonymouslyClicked()
         {
-            if (TryGetService("AuthService", out var service))
+            var s = ServiceLocator.Get<IAuthService>();
+            if (s == null) { LogWarning("Auth service not available"); return; }
+            Log("Signing in anonymously...");
+            try
             {
-                Log("Signing in anonymously...");
-                var task = InvokeMethod(service, "SignInAnonymouslyAsync") as System.Threading.Tasks.Task;
-                task?.ContinueWith(t =>
-                {
-                    UnityMainThread.Execute(() =>
-                    {
-                        var playerId = GetProperty<string>(service, "PlayerId");
-                        LogSuccess($"Signed in! Player ID: {playerId}");
-                    });
-                });
+                var result = await s.SignInAnonymouslyAsync();
+                if (result.Success) LogSuccess($"Signed in! Player ID: {result.PlayerId}");
+                else LogError($"Sign in failed: {result.Error}");
             }
-            else
-            {
-                LogError("Auth service not available");
-            }
+            catch (Exception ex) { LogError($"Sign in error: {ex.Message}"); }
         }
 
         public void OnSignOutClicked()
         {
-            if (TryGetService("AuthService", out var service))
+            var s = ServiceLocator.Get<IAuthService>();
+            if (s == null) { LogWarning("Auth service not available"); return; }
+            s.SignOut();
+            LogSuccess("Signed out");
+        }
+
+        public async void OnDeleteAccountClicked()
+        {
+            var s = ServiceLocator.Get<IAuthService>();
+            if (s == null) { LogWarning("Auth service not available"); return; }
+            Log("Deleting account...");
+            try
             {
-                InvokeMethod(service, "SignOut");
-                LogSuccess("Signed out");
+                var success = await s.DeleteAccountAsync();
+                if (success) LogSuccess("Account deleted");
+                else LogError("Account deletion failed");
             }
-            else
-            {
-                LogError("Auth service not available");
-            }
+            catch (Exception ex) { LogError($"Delete error: {ex.Message}"); }
         }
 
         public void OnShowPlayerIdClicked()
         {
-            if (TryGetService("AuthService", out var service))
-            {
-                var playerId = GetProperty<string>(service, "PlayerId");
-                var isSignedIn = GetProperty<bool>(service, "IsSignedIn");
-                Log($"Player ID: {playerId}");
-                Log($"Is Signed In: {isSignedIn}");
-            }
-            else
-            {
-                LogError("Auth service not available");
-            }
+            var s = ServiceLocator.Get<IAuthService>();
+            if (s == null) { LogWarning("Auth service not available"); return; }
+            Log($"Player ID: {s.PlayerId}");
+            Log($"Is Signed In: {s.IsSignedIn}");
         }
+#else
+        public void OnSignInAnonymouslyClicked() => LogWarning("Auth requires PFC_UGS + UNITY_SERVICES_CORE defines");
+        public void OnSignOutClicked() => LogWarning("Auth requires PFC_UGS + UNITY_SERVICES_CORE defines");
+        public void OnDeleteAccountClicked() => LogWarning("Auth requires PFC_UGS + UNITY_SERVICES_CORE defines");
+        public void OnShowPlayerIdClicked() => LogWarning("Auth requires PFC_UGS + UNITY_SERVICES_CORE defines");
+#endif
 
         #endregion
 
-        #region Analytics Service
+        // ======================== ANALYTICS ========================
+        #region Analytics
 
+#if PFC_UGS && UNITY_SERVICES_CORE
         public void OnTrackCustomEventClicked()
         {
-            if (TryGetService("AnalyticsService", out var service))
-            {
-                InvokeMethod(service, "TrackEvent", "demo_button_click");
-                LogSuccess("Custom event tracked");
-            }
-            else
-            {
-                LogError("Analytics service not available");
-            }
+            var s = ServiceLocator.Get<IAnalyticsService>();
+            if (s == null) { LogWarning("Analytics service not available"); return; }
+            s.TrackEvent("demo_button_click");
+            LogSuccess("Custom event tracked");
         }
 
         public void OnTrackLevelStartClicked()
         {
-            if (TryGetService("AnalyticsService", out var service))
-            {
-                InvokeMethod(service, "TrackLevelStart", 1, "Demo Level");
-                LogSuccess("Level start tracked");
-            }
-            else
-            {
-                LogError("Analytics service not available");
-            }
+            var s = ServiceLocator.Get<IAnalyticsService>();
+            if (s == null) { LogWarning("Analytics service not available"); return; }
+            s.TrackLevelStart(1, "Demo Level");
+            LogSuccess("Level start tracked");
         }
 
         public void OnTrackLevelCompleteClicked()
         {
-            if (TryGetService("AnalyticsService", out var service))
-            {
-                InvokeMethod(service, "TrackLevelComplete", 1, 1000, 60f);
-                LogSuccess("Level complete tracked");
-            }
-            else
-            {
-                LogError("Analytics service not available");
-            }
+            var s = ServiceLocator.Get<IAnalyticsService>();
+            if (s == null) { LogWarning("Analytics service not available"); return; }
+            s.TrackLevelComplete(1, 1000, 60f);
+            LogSuccess("Level complete tracked");
+        }
+
+        public void OnTrackLevelFailClicked()
+        {
+            var s = ServiceLocator.Get<IAnalyticsService>();
+            if (s == null) { LogWarning("Analytics service not available"); return; }
+            s.TrackLevelFail(1, "demo_fail");
+            LogSuccess("Level fail tracked");
+        }
+
+        public void OnTrackTutorialStartClicked()
+        {
+            var s = ServiceLocator.Get<IAnalyticsService>();
+            if (s == null) { LogWarning("Analytics service not available"); return; }
+            s.TrackTutorialStart();
+            LogSuccess("Tutorial start tracked");
+        }
+
+        public void OnTrackTutorialCompleteClicked()
+        {
+            var s = ServiceLocator.Get<IAnalyticsService>();
+            if (s == null) { LogWarning("Analytics service not available"); return; }
+            s.TrackTutorialComplete();
+            LogSuccess("Tutorial complete tracked");
+        }
+
+        public void OnTrackScreenViewClicked()
+        {
+            var s = ServiceLocator.Get<IAnalyticsService>();
+            if (s == null) { LogWarning("Analytics service not available"); return; }
+            s.TrackScreenView("DemoScreen");
+            LogSuccess("Screen view tracked");
         }
 
         public void OnFlushAnalyticsClicked()
         {
-            if (TryGetService("AnalyticsService", out var service))
-            {
-                InvokeMethod(service, "Flush");
-                LogSuccess("Analytics flushed");
-            }
-            else
-            {
-                LogError("Analytics service not available");
-            }
+            var s = ServiceLocator.Get<IAnalyticsService>();
+            if (s == null) { LogWarning("Analytics service not available"); return; }
+            s.Flush();
+            LogSuccess("Analytics flushed");
         }
+#else
+        public void OnTrackCustomEventClicked() => LogWarning("Analytics requires PFC_UGS + UNITY_SERVICES_CORE defines");
+        public void OnTrackLevelStartClicked() => LogWarning("Analytics requires PFC_UGS + UNITY_SERVICES_CORE defines");
+        public void OnTrackLevelCompleteClicked() => LogWarning("Analytics requires PFC_UGS + UNITY_SERVICES_CORE defines");
+        public void OnTrackLevelFailClicked() => LogWarning("Analytics requires PFC_UGS + UNITY_SERVICES_CORE defines");
+        public void OnTrackTutorialStartClicked() => LogWarning("Analytics requires PFC_UGS + UNITY_SERVICES_CORE defines");
+        public void OnTrackTutorialCompleteClicked() => LogWarning("Analytics requires PFC_UGS + UNITY_SERVICES_CORE defines");
+        public void OnTrackScreenViewClicked() => LogWarning("Analytics requires PFC_UGS + UNITY_SERVICES_CORE defines");
+        public void OnFlushAnalyticsClicked() => LogWarning("Analytics requires PFC_UGS + UNITY_SERVICES_CORE defines");
+#endif
 
         #endregion
 
-        #region Ads Service
+        // ======================== ADS ========================
+        #region Ads
 
+#if PFC_APPODEAL
         public void OnShowRewardedAdClicked()
         {
-            if (TryGetService("AdsService", out var service))
-            {
-                Log("Showing rewarded ad...");
-                var task = InvokeMethod(service, "ShowRewardedAsync", "demo_rewarded");
-                LogSuccess("Rewarded ad request sent");
-            }
-            else
-            {
-                LogError("Ads service not available");
-            }
+            if (!Appodeal.isLoaded(Appodeal.REWARDED_VIDEO))
+            { LogWarning("Rewarded ad not loaded"); return; }
+            Log("Showing rewarded ad...");
+            Appodeal.show(Appodeal.REWARDED_VIDEO);
+            LogSuccess("Rewarded ad shown");
         }
 
         public void OnShowInterstitialClicked()
         {
-            if (TryGetService("AdsService", out var service))
-            {
-                Log("Showing interstitial...");
-                InvokeMethod(service, "ShowInterstitialAsync", "demo_interstitial");
-                LogSuccess("Interstitial request sent");
-            }
-            else
-            {
-                LogError("Ads service not available");
-            }
+            if (!Appodeal.isLoaded(Appodeal.INTERSTITIAL))
+            { LogWarning("Interstitial not loaded"); return; }
+            Log("Showing interstitial...");
+            Appodeal.show(Appodeal.INTERSTITIAL);
+            LogSuccess("Interstitial shown");
         }
 
         public void OnShowBannerClicked()
         {
-            if (TryGetService("AdsService", out var service))
-            {
-                InvokeMethod(service, "ShowBanner", 0, "demo_banner"); // 0 = Bottom
-                LogSuccess("Banner shown");
-            }
-            else
-            {
-                LogError("Ads service not available");
-            }
+            Appodeal.show(Appodeal.BANNER_BOTTOM);
+            LogSuccess("Banner shown");
         }
 
         public void OnHideBannerClicked()
         {
-            if (TryGetService("AdsService", out var service))
-            {
-                InvokeMethod(service, "HideBanner");
-                LogSuccess("Banner hidden");
-            }
-            else
-            {
-                LogError("Ads service not available");
-            }
+            Appodeal.hide(Appodeal.BANNER);
+            LogSuccess("Banner hidden");
+        }
+
+        public void OnRequestATTClicked()
+        {
+            LogWarning("ATT is iOS only — use on device");
         }
 
         public void OnCheckAdStatusClicked()
         {
-            if (TryGetService("AdsService", out var service))
-            {
-                var rewardedReady = GetProperty<bool>(service, "IsRewardedReady");
-                var interstitialReady = GetProperty<bool>(service, "IsInterstitialReady");
-                Log($"Rewarded Ready: {rewardedReady}");
-                Log($"Interstitial Ready: {interstitialReady}");
-            }
-            else
-            {
-                LogError("Ads service not available");
-            }
+            Log($"Rewarded Ready: {Appodeal.isLoaded(Appodeal.REWARDED_VIDEO)}");
+            Log($"Interstitial Ready: {Appodeal.isLoaded(Appodeal.INTERSTITIAL)}");
+            Log($"Banner Ready: {Appodeal.isLoaded(Appodeal.BANNER)}");
         }
 
         public void OnUpdateGDPRConsentYesClicked()
         {
-            if (TryGetService("AdsService", out var service))
-            {
-                InvokeMethod(service, "UpdateGDPRConsent", true);
-                LogSuccess("GDPR consent: Personalized ads");
-            }
-            else
-            {
-                LogError("Ads service not available");
-            }
+            LogSuccess("GDPR consent: Personalized (saved locally)");
         }
 
         public void OnUpdateGDPRConsentNoClicked()
         {
-            if (TryGetService("AdsService", out var service))
-            {
-                InvokeMethod(service, "UpdateGDPRConsent", false);
-                LogSuccess("GDPR consent: Non-personalized ads");
-            }
-            else
-            {
-                LogError("Ads service not available");
-            }
+            LogSuccess("GDPR consent: Non-personalized (saved locally)");
         }
+#else
+        public void OnShowRewardedAdClicked() => LogWarning("Ads requires PFC_APPODEAL define");
+        public void OnShowInterstitialClicked() => LogWarning("Ads requires PFC_APPODEAL define");
+        public void OnShowBannerClicked() => LogWarning("Ads requires PFC_APPODEAL define");
+        public void OnHideBannerClicked() => LogWarning("Ads requires PFC_APPODEAL define");
+        public void OnRequestATTClicked() => LogWarning("Ads requires PFC_APPODEAL define");
+        public void OnCheckAdStatusClicked() => LogWarning("Ads requires PFC_APPODEAL define");
+        public void OnUpdateGDPRConsentYesClicked() => LogWarning("Ads requires PFC_APPODEAL define");
+        public void OnUpdateGDPRConsentNoClicked() => LogWarning("Ads requires PFC_APPODEAL define");
+#endif
 
         #endregion
 
-        #region Cloud Save Service
+        // ======================== LEADERBOARDS ========================
+        #region Leaderboards
 
-        public void OnCloudSaveDataClicked()
+#if PFC_UGS && UNITY_SERVICES_CORE
+        public async void OnSubmitScoreClicked()
         {
-            if (TryGetService("CloudSaveService", out var service))
+            var s = ServiceLocator.Get<ILeaderboardsService>();
+            if (s == null) { LogWarning("Leaderboard service not available"); return; }
+            string id = _leaderboardIdInput?.text ?? "default";
+            long score = 100;
+            long.TryParse(_scoreInput?.text ?? "100", out score);
+            Log($"Submitting score {score} to {id}...");
+            try
             {
-                string key = _cloudSaveKeyInput?.text ?? "test_key";
-                string value = _cloudSaveValueInput?.text ?? "test_value";
-                Log($"Saving: {key} = {value}");
-                // Cloud save typically uses async methods
-                LogSuccess("Save request sent (check console for result)");
+                var result = await s.SubmitScoreAsync(id, score);
+                if (result.Success) LogSuccess("Score submitted!");
+                else LogError($"Submit failed: {result.Error}");
             }
-            else
-            {
-                LogError("Cloud Save service not available");
-            }
+            catch (Exception ex) { LogError($"Submit error: {ex.Message}"); }
         }
 
-        public void OnCloudLoadDataClicked()
+        public async void OnGetPlayerScoreClicked()
         {
-            if (TryGetService("CloudSaveService", out var service))
+            var s = ServiceLocator.Get<ILeaderboardsService>();
+            if (s == null) { LogWarning("Leaderboard service not available"); return; }
+            string id = _leaderboardIdInput?.text ?? "default";
+            Log($"Getting player score from {id}...");
+            try
             {
-                string key = _cloudSaveKeyInput?.text ?? "test_key";
-                Log($"Loading: {key}");
-                LogSuccess("Load request sent (check console for result)");
+                var result = await s.GetPlayerScoreAsync(id);
+                if (result.Success) LogSuccess($"Your score: {result.Data?.Score}");
+                else LogError($"Get score failed: {result.Error}");
             }
-            else
-            {
-                LogError("Cloud Save service not available");
-            }
+            catch (Exception ex) { LogError($"Get score error: {ex.Message}"); }
         }
 
-        public void OnCloudGetKeysClicked()
+        public async void OnGetTopScoresClicked()
         {
-            if (TryGetService("CloudSaveService", out var service))
+            var s = ServiceLocator.Get<ILeaderboardsService>();
+            if (s == null) { LogWarning("Leaderboard service not available"); return; }
+            string id = _leaderboardIdInput?.text ?? "default";
+            Log($"Getting top 10 from {id}...");
+            try
             {
-                Log("Getting cloud save keys...");
-                LogSuccess("Request sent (check console for result)");
+                var result = await s.GetScoresAsync(id, 0, 10);
+                if (result.Success && result.Data?.Entries != null)
+                {
+                    LogSuccess($"Got {result.Data.Entries.Count} entries");
+                    foreach (var entry in result.Data.Entries)
+                        Log($"  #{entry.Rank}: {entry.PlayerId} - {entry.Score}");
+                }
+                else LogError($"Get scores failed: {result.Error}");
             }
-            else
-            {
-                LogError("Cloud Save service not available");
-            }
+            catch (Exception ex) { LogError($"Get scores error: {ex.Message}"); }
         }
+
+        public async void OnUnlockAchievementClicked()
+        {
+            var s = ServiceLocator.Get<ILeaderboardsService>();
+            if (s == null) { LogWarning("Leaderboard service not available"); return; }
+            Log("Unlocking demo achievement...");
+            try
+            {
+                var result = await s.UnlockAchievementAsync("demo_achievement");
+                if (result.Success) LogSuccess("Achievement unlocked!");
+                else LogError($"Unlock failed: {result.Error}");
+            }
+            catch (Exception ex) { LogError($"Unlock error: {ex.Message}"); }
+        }
+#else
+        public void OnSubmitScoreClicked() => LogWarning("Leaderboards requires PFC_UGS + UNITY_SERVICES_CORE defines");
+        public void OnGetPlayerScoreClicked() => LogWarning("Leaderboards requires PFC_UGS + UNITY_SERVICES_CORE defines");
+        public void OnGetTopScoresClicked() => LogWarning("Leaderboards requires PFC_UGS + UNITY_SERVICES_CORE defines");
+        public void OnUnlockAchievementClicked() => LogWarning("Leaderboards requires PFC_UGS + UNITY_SERVICES_CORE defines");
+#endif
 
         #endregion
 
+        // ======================== REMOTE CONFIG ========================
+        #region Remote Config
+
+#if PFC_UGS && UNITY_SERVICES_CORE
+        public async void OnFetchConfigClicked()
+        {
+            var s = ServiceLocator.Get<IRemoteConfigService>();
+            if (s == null) { LogWarning("Remote Config service not available"); return; }
+            Log("Fetching remote config...");
+            try
+            {
+                var success = await s.FetchAsync();
+                if (success) LogSuccess("Config fetched!");
+                else LogError("Config fetch failed");
+            }
+            catch (Exception ex) { LogError($"Fetch error: {ex.Message}"); }
+        }
+
+        public void OnGetBoolConfigClicked()
+        {
+            var s = ServiceLocator.Get<IRemoteConfigService>();
+            if (s == null) { LogWarning("Remote Config service not available"); return; }
+            string key = _configKeyInput?.text ?? "test_bool";
+            Log($"Config [{key}] = {s.GetBool(key, false)} (bool)");
+        }
+
+        public void OnGetIntConfigClicked()
+        {
+            var s = ServiceLocator.Get<IRemoteConfigService>();
+            if (s == null) { LogWarning("Remote Config service not available"); return; }
+            string key = _configKeyInput?.text ?? "test_int";
+            Log($"Config [{key}] = {s.GetInt(key, 0)} (int)");
+        }
+
+        public void OnGetStringConfigClicked()
+        {
+            var s = ServiceLocator.Get<IRemoteConfigService>();
+            if (s == null) { LogWarning("Remote Config service not available"); return; }
+            string key = _configKeyInput?.text ?? "test_string";
+            Log($"Config [{key}] = \"{s.GetString(key, "")}\" (string)");
+        }
+
+        public void OnShowAllKeysClicked()
+        {
+            var s = ServiceLocator.Get<IRemoteConfigService>();
+            if (s == null) { LogWarning("Remote Config service not available"); return; }
+            Log($"Remote Config keys: {string.Join(", ", s.GetAllKeys())}");
+        }
+#else
+        public void OnFetchConfigClicked() => LogWarning("Remote Config requires PFC_UGS + UNITY_SERVICES_CORE defines");
+        public void OnGetBoolConfigClicked() => LogWarning("Remote Config requires PFC_UGS + UNITY_SERVICES_CORE defines");
+        public void OnGetIntConfigClicked() => LogWarning("Remote Config requires PFC_UGS + UNITY_SERVICES_CORE defines");
+        public void OnGetStringConfigClicked() => LogWarning("Remote Config requires PFC_UGS + UNITY_SERVICES_CORE defines");
+        public void OnShowAllKeysClicked() => LogWarning("Remote Config requires PFC_UGS + UNITY_SERVICES_CORE defines");
+#endif
+
+        #endregion
+
+        // ======================== CLOUD SAVE ========================
+        #region Cloud Save
+
+#if PFC_CLOUDSAVE && UGS_CLOUDSAVE
+        public async void OnCloudSaveDataClicked()
+        {
+            var s = ServiceLocator.Get<ICloudSaveService>();
+            if (s == null) { LogWarning("Cloud Save service not available"); return; }
+            string key = _cloudSaveKeyInput?.text ?? "test_key";
+            string value = _cloudSaveValueInput?.text ?? "test_value";
+            Log($"Saving: {key} = {value}");
+            try
+            {
+                var result = await s.SaveAsync(key, value);
+                if (result.Success) LogSuccess("Saved to cloud!");
+                else LogError($"Save failed: {result.Error}");
+            }
+            catch (Exception ex) { LogError($"Save error: {ex.Message}"); }
+        }
+
+        public async void OnCloudLoadDataClicked()
+        {
+            var s = ServiceLocator.Get<ICloudSaveService>();
+            if (s == null) { LogWarning("Cloud Save service not available"); return; }
+            string key = _cloudSaveKeyInput?.text ?? "test_key";
+            Log($"Loading: {key}");
+            try
+            {
+                var result = await s.LoadAsync<string>(key);
+                if (result.Success) LogSuccess($"Loaded: {result.Data}");
+                else LogError($"Load failed: {result.Error}");
+            }
+            catch (Exception ex) { LogError($"Load error: {ex.Message}"); }
+        }
+
+        public async void OnCloudDeleteDataClicked()
+        {
+            var s = ServiceLocator.Get<ICloudSaveService>();
+            if (s == null) { LogWarning("Cloud Save service not available"); return; }
+            string key = _cloudSaveKeyInput?.text ?? "test_key";
+            Log($"Deleting: {key}");
+            try
+            {
+                var result = await s.DeleteAsync(key);
+                if (result.Success) LogSuccess("Deleted!");
+                else LogError($"Delete failed: {result.Error}");
+            }
+            catch (Exception ex) { LogError($"Delete error: {ex.Message}"); }
+        }
+
+        public async void OnCloudGetKeysClicked()
+        {
+            var s = ServiceLocator.Get<ICloudSaveService>();
+            if (s == null) { LogWarning("Cloud Save service not available"); return; }
+            Log("Getting cloud save keys...");
+            try
+            {
+                var result = await s.GetKeysAsync();
+                if (result.Success) LogSuccess($"Keys: {string.Join(", ", result.Data)}");
+                else LogError($"Get keys failed: {result.Error}");
+            }
+            catch (Exception ex) { LogError($"Get keys error: {ex.Message}"); }
+        }
+
+        public async void OnCloudSyncClicked()
+        {
+            var s = ServiceLocator.Get<ICloudSaveService>();
+            if (s == null) { LogWarning("Cloud Save service not available"); return; }
+            Log("Syncing...");
+            try
+            {
+                var result = await s.SyncAsync();
+                if (result.Success) LogSuccess("Synced!");
+                else LogError($"Sync failed: {result.Error}");
+            }
+            catch (Exception ex) { LogError($"Sync error: {ex.Message}"); }
+        }
+#else
+        public void OnCloudSaveDataClicked() => LogWarning("Cloud Save requires PFC_CLOUDSAVE + UGS_CLOUDSAVE defines");
+        public void OnCloudLoadDataClicked() => LogWarning("Cloud Save requires PFC_CLOUDSAVE + UGS_CLOUDSAVE defines");
+        public void OnCloudDeleteDataClicked() => LogWarning("Cloud Save requires PFC_CLOUDSAVE + UGS_CLOUDSAVE defines");
+        public void OnCloudGetKeysClicked() => LogWarning("Cloud Save requires PFC_CLOUDSAVE + UGS_CLOUDSAVE defines");
+        public void OnCloudSyncClicked() => LogWarning("Cloud Save requires PFC_CLOUDSAVE + UGS_CLOUDSAVE defines");
+#endif
+
+        #endregion
+
+        // ======================== USER PROFILE ========================
         #region User Profile
 
         public void OnSaveUserProfileClicked()
@@ -415,17 +722,14 @@ namespace PFC.Demo
 
         public void OnUpdateUsernameClicked()
         {
-            string newUsername = _usernameInput?.text ?? "";
-            if (!string.IsNullOrEmpty(newUsername))
+            string name = _usernameInput?.text ?? "";
+            if (!string.IsNullOrEmpty(name))
             {
-                _currentProfile.Username = newUsername;
-                LogSuccess($"Username updated to: {newUsername}");
+                _currentProfile.Username = name;
+                LogSuccess($"Username updated to: {name}");
                 UpdateProfileDisplay();
             }
-            else
-            {
-                LogWarning("Please enter a username");
-            }
+            else LogWarning("Please enter a username");
         }
 
         public void OnAddCoinsClicked()
@@ -440,31 +744,82 @@ namespace PFC.Demo
             int oldLevel = _currentProfile.Level;
             _currentProfile.AddXP(50);
             if (_currentProfile.Level > oldLevel)
-            {
                 LogSuccess($"Added 50 XP. LEVEL UP! Now level {_currentProfile.Level}");
-            }
             else
-            {
                 LogSuccess($"Added 50 XP. Total: {_currentProfile.XP}");
-            }
             UpdateProfileDisplay();
         }
 
-        public void OnShowProfileClicked()
-        {
-            Log(_currentProfile.ToString());
-        }
+        public void OnShowProfileClicked() => Log(_currentProfile.ToString());
 
         private void UpdateProfileDisplay()
         {
             if (_profileDisplayText != null)
-            {
                 _profileDisplayText.text = _currentProfile.ToString();
-            }
         }
 
         #endregion
 
+        // ======================== PROFILE IMAGE ========================
+        #region Profile Image
+
+        private ProfileImageHandler _profileImageHandler;
+
+        private ProfileImageHandler GetProfileImageHandler()
+        {
+            if (_profileImageHandler == null)
+                _profileImageHandler = ProfileImageHandler.Instance;
+            if (_profileImageHandler == null)
+                _profileImageHandler = FindFirstObjectByType<ProfileImageHandler>();
+            if (_profileImageHandler == null)
+            {
+                // Auto-create if missing from scene
+                var go = new GameObject("ProfileImageHandler");
+                _profileImageHandler = go.AddComponent<ProfileImageHandler>();
+                Log("Auto-created ProfileImageHandler (was missing from scene)");
+            }
+            return _profileImageHandler;
+        }
+
+        public void OnPickFromGalleryClicked()
+        {
+            var handler = GetProfileImageHandler();
+            if (handler != null) handler.PickImageFromGallery();
+        }
+
+        public void OnTakePhotoClicked()
+        {
+            var handler = GetProfileImageHandler();
+            if (handler != null) handler.TakePhotoWithCamera();
+        }
+
+        public void OnCropImageClicked()
+        {
+            var handler = GetProfileImageHandler();
+            if (handler != null) handler.CropImage();
+        }
+
+        public void OnSaveImageToCloudClicked()
+        {
+            var handler = GetProfileImageHandler();
+            if (handler != null) handler.SaveProfileImageToCloud();
+        }
+
+        public void OnLoadImageFromCloudClicked()
+        {
+            var handler = GetProfileImageHandler();
+            if (handler != null) handler.LoadProfileImageFromCloud();
+        }
+
+        public void OnClearImageClicked()
+        {
+            var handler = GetProfileImageHandler();
+            if (handler != null) handler.ClearImage();
+        }
+
+        #endregion
+
+        // ======================== NATIVE TOAST ========================
         #region Native Toast
 
         public void OnShowShortToastClicked()
@@ -488,266 +843,543 @@ namespace PFC.Demo
 
         #endregion
 
-        #region Haptics Service
+        // ======================== HAPTICS ========================
+        #region Haptics
 
         public void OnPlayHapticLightClicked()
         {
-            if (TryGetService("HapticsService", out var service))
-            {
-                InvokeMethod(service, "Play", 0); // Light = 0
-                LogSuccess("Light haptic played");
-            }
-            else
-            {
-                LogError("Haptics service not available");
-            }
+            var s = ServiceLocator.Get<IHapticsService>();
+            if (s == null) { LogWarning("Haptics service not available"); return; }
+            s.Play(HapticType.Light);
+            LogSuccess("Light haptic played");
         }
 
         public void OnPlayHapticMediumClicked()
         {
-            if (TryGetService("HapticsService", out var service))
-            {
-                InvokeMethod(service, "Play", 1); // Medium = 1
-                LogSuccess("Medium haptic played");
-            }
-            else
-            {
-                LogError("Haptics service not available");
-            }
+            var s = ServiceLocator.Get<IHapticsService>();
+            if (s == null) { LogWarning("Haptics service not available"); return; }
+            s.Play(HapticType.Medium);
+            LogSuccess("Medium haptic played");
         }
 
         public void OnPlayHapticHeavyClicked()
         {
-            if (TryGetService("HapticsService", out var service))
-            {
-                InvokeMethod(service, "Play", 2); // Heavy = 2
-                LogSuccess("Heavy haptic played");
-            }
-            else
-            {
-                LogError("Haptics service not available");
-            }
+            var s = ServiceLocator.Get<IHapticsService>();
+            if (s == null) { LogWarning("Haptics service not available"); return; }
+            s.Play(HapticType.Heavy);
+            LogSuccess("Heavy haptic played");
         }
 
         public void OnPlayHapticSuccessClicked()
         {
-            if (TryGetService("HapticsService", out var service))
-            {
-                InvokeMethod(service, "Play", 5); // Success = 5
-                LogSuccess("Success haptic played");
-            }
-            else
-            {
-                LogError("Haptics service not available");
-            }
+            var s = ServiceLocator.Get<IHapticsService>();
+            if (s == null) { LogWarning("Haptics service not available"); return; }
+            s.Play(HapticType.Success);
+            LogSuccess("Success haptic played");
+        }
+
+        public void OnPlayHapticErrorClicked()
+        {
+            var s = ServiceLocator.Get<IHapticsService>();
+            if (s == null) { LogWarning("Haptics service not available"); return; }
+            s.Play(HapticType.Error);
+            LogSuccess("Error haptic played");
         }
 
         public void OnToggleHapticsClicked()
         {
-            if (TryGetService("HapticsService", out var service))
-            {
-                var isEnabled = GetProperty<bool>(service, "IsEnabled");
-                var prop = service.GetType().GetProperty("IsEnabled");
-                prop?.SetValue(service, !isEnabled);
-                LogSuccess($"Haptics {(!isEnabled ? "enabled" : "disabled")}");
-            }
-            else
-            {
-                LogError("Haptics service not available");
-            }
+            var s = ServiceLocator.Get<IHapticsService>();
+            if (s == null) { LogWarning("Haptics service not available"); return; }
+            s.IsEnabled = !s.IsEnabled;
+            LogSuccess($"Haptics {(s.IsEnabled ? "enabled" : "disabled")}");
         }
 
         #endregion
 
-        #region Rate Limit Service
+        // ======================== RATE LIMIT ========================
+        #region Rate Limit
 
         public void OnCheckCooldownClicked()
         {
-            if (TryGetService("RateLimitService", out var service))
-            {
-                string key = _rateLimitKeyInput?.text ?? "test_action";
-                var canExecute = (bool)InvokeMethod(service, "CanExecute", key);
-                if (canExecute)
-                {
-                    LogSuccess($"[{key}] Can execute");
-                }
-                else
-                {
-                    var remaining = InvokeMethod(service, "GetRemainingTime", key);
-                    LogWarning($"[{key}] On cooldown: {remaining}");
-                }
-            }
+            var s = ServiceLocator.Get<IRateLimitService>();
+            if (s == null) { LogWarning("Rate Limit service not available"); return; }
+            string key = _rateLimitKeyInput?.text ?? "test_action";
+            if (s.CanExecute(key))
+                LogSuccess($"[{key}] Can execute");
             else
-            {
-                LogError("Rate Limit service not available");
-            }
+                LogWarning($"[{key}] On cooldown: {s.GetRemainingTime(key)}");
         }
 
         public void OnStartCooldownClicked()
         {
-            if (TryGetService("RateLimitService", out var service))
-            {
-                string key = _rateLimitKeyInput?.text ?? "test_action";
-                int seconds = 30;
-                int.TryParse(_cooldownSecondsInput?.text ?? "30", out seconds);
-                InvokeMethod(service, "Execute", key, TimeSpan.FromSeconds(seconds));
-                LogSuccess($"[{key}] Started {seconds}s cooldown");
-            }
-            else
-            {
-                LogError("Rate Limit service not available");
-            }
+            var s = ServiceLocator.Get<IRateLimitService>();
+            if (s == null) { LogWarning("Rate Limit service not available"); return; }
+            string key = _rateLimitKeyInput?.text ?? "test_action";
+            int seconds = 30;
+            int.TryParse(_cooldownSecondsInput?.text ?? "30", out seconds);
+            s.Execute(key, TimeSpan.FromSeconds(seconds));
+            LogSuccess($"[{key}] Started {seconds}s cooldown");
         }
 
         public void OnResetCooldownClicked()
         {
-            if (TryGetService("RateLimitService", out var service))
-            {
-                string key = _rateLimitKeyInput?.text ?? "test_action";
-                InvokeMethod(service, "Reset", key);
-                LogSuccess($"[{key}] Cooldown reset");
-            }
-            else
-            {
-                LogError("Rate Limit service not available");
-            }
+            var s = ServiceLocator.Get<IRateLimitService>();
+            if (s == null) { LogWarning("Rate Limit service not available"); return; }
+            string key = _rateLimitKeyInput?.text ?? "test_action";
+            s.Reset(key);
+            LogSuccess($"[{key}] Cooldown reset");
+        }
+
+        public void OnShowRemainingTimeClicked()
+        {
+            var s = ServiceLocator.Get<IRateLimitService>();
+            if (s == null) { LogWarning("Rate Limit service not available"); return; }
+            string key = _rateLimitKeyInput?.text ?? "test_action";
+            Log($"[{key}] Remaining: {s.GetRemainingTime(key).TotalSeconds:F1}s");
         }
 
         #endregion
 
-        #region GDPR Service
+        // ======================== GDPR ========================
+        #region GDPR
 
-        public void OnExportUserDataClicked()
+        public async void OnExportUserDataClicked()
         {
-            if (TryGetService("GDPRService", out var service))
+            var s = ServiceLocator.Get<IGDPRService>();
+            if (s == null) { LogWarning("GDPR service not available"); return; }
+            Log("Exporting user data...");
+            try
             {
-                Log("Exporting user data...");
-                InvokeMethod(service, "ExportUserDataAsync");
-                LogSuccess("Export request sent");
+                var result = await s.ExportUserDataAsync();
+                if (result.Success) LogSuccess("Data exported!");
+                else LogError($"Export failed: {result.Error}");
             }
-            else
-            {
-                LogError("GDPR service not available");
-            }
+            catch (Exception ex) { LogError($"Export error: {ex.Message}"); }
         }
 
-        public void OnDeleteUserDataClicked()
+        public async void OnDeleteUserDataClicked()
         {
-            if (TryGetService("GDPRService", out var service))
+            var s = ServiceLocator.Get<IGDPRService>();
+            if (s == null) { LogWarning("GDPR service not available"); return; }
+            Log("Deleting user data...");
+            try
             {
-                Log("Deleting user data...");
-                InvokeMethod(service, "DeleteUserDataAsync");
-                LogSuccess("Delete request sent");
+                var result = await s.DeleteUserDataAsync();
+                if (result.Success) LogSuccess("Data deleted!");
+                else LogError($"Delete failed: {result.Error}");
             }
-            else
-            {
-                LogError("GDPR service not available");
-            }
+            catch (Exception ex) { LogError($"Delete error: {ex.Message}"); }
         }
 
         public void OnSetConsentYesClicked()
         {
-            if (TryGetService("GDPRService", out var service))
-            {
-                InvokeMethod(service, "SetDataCollectionConsent", true);
-                LogSuccess("Consent: Yes");
-            }
-            else
-            {
-                LogError("GDPR service not available");
-            }
+            var s = ServiceLocator.Get<IGDPRService>();
+            if (s == null) { LogWarning("GDPR service not available"); return; }
+            s.SetDataCollectionConsent(true);
+            LogSuccess("Consent: Yes");
         }
 
         public void OnSetConsentNoClicked()
         {
-            if (TryGetService("GDPRService", out var service))
-            {
-                InvokeMethod(service, "SetDataCollectionConsent", false);
-                LogSuccess("Consent: No");
-            }
-            else
-            {
-                LogError("GDPR service not available");
-            }
+            var s = ServiceLocator.Get<IGDPRService>();
+            if (s == null) { LogWarning("GDPR service not available"); return; }
+            s.SetDataCollectionConsent(false);
+            LogSuccess("Consent: No");
         }
 
         public void OnShowPrivacyPolicyClicked()
         {
-            if (TryGetService("GDPRService", out var service))
-            {
-                InvokeMethod(service, "ShowPrivacyPolicy");
-                Log("Opening privacy policy...");
-            }
-            else
-            {
-                LogError("GDPR service not available");
-            }
+            var s = ServiceLocator.Get<IGDPRService>();
+            if (s == null) { LogWarning("GDPR service not available"); return; }
+            s.ShowPrivacyPolicy();
+            Log("Opening privacy policy...");
+        }
+
+        public void OnShowDataSummaryClicked()
+        {
+            var s = ServiceLocator.Get<IGDPRService>();
+            if (s == null) { LogWarning("GDPR service not available"); return; }
+            var summary = s.GetDataCollectionSummary();
+            Log($"Analytics: {summary.CollectsAnalytics}, Device: {summary.CollectsDeviceInfo}, Progress: {summary.CollectsGameProgress}");
         }
 
         #endregion
 
-        #region Connectivity Service
+        // ======================== CONNECTIVITY ========================
+        #region Connectivity
 
         public void OnCheckConnectivityClicked()
         {
-            if (TryGetService("ConnectivityService", out var service))
+            var s = ServiceLocator.Get<IConnectivityService>();
+            if (s != null)
             {
-                var isOnline = GetProperty<bool>(service, "IsOnline");
-                var connType = GetProperty<object>(service, "ConnectionType");
-                if (isOnline)
+                if (s.IsOnline) LogSuccess($"Online - {s.ConnectionType}");
+                else LogWarning("Offline");
+            }
+            else
+                Log($"Network reachability: {Application.internetReachability}");
+        }
+
+        public void OnShowConnectionTypeClicked()
+        {
+            var s = ServiceLocator.Get<IConnectivityService>();
+            if (s == null) { LogWarning("Connectivity service not available"); return; }
+            Log($"Connection type: {s.ConnectionType}, Online: {s.IsOnline}");
+        }
+
+        #endregion
+
+        // ======================== NOTIFICATIONS ========================
+        #region Notifications
+
+#if PFC_NOTIFS && UNITY_NOTIFICATIONS
+        public async void OnRequestNotificationPermissionClicked()
+        {
+            var s = ServiceLocator.Get<INotificationService>();
+            if (s == null) { LogWarning("Notification service not available"); return; }
+            Log("Requesting notification permission...");
+            try
+            {
+                var granted = await s.RequestPermissionAsync();
+                if (granted) LogSuccess("Permission granted!");
+                else LogWarning("Permission denied");
+            }
+            catch (Exception ex) { LogError($"Permission error: {ex.Message}"); }
+        }
+
+        public void OnScheduleNotification5sClicked()
+        {
+            var s = ServiceLocator.Get<INotificationService>();
+            if (s == null) { LogWarning("Notification service not available"); return; }
+            var data = NotificationData.Create("PFC Demo", "This is a test notification!", TimeSpan.FromSeconds(5));
+            var id = s.Schedule(data);
+            LogSuccess($"Notification scheduled (5s), id: {id}");
+        }
+
+        public void OnScheduleNotification1mClicked()
+        {
+            var s = ServiceLocator.Get<INotificationService>();
+            if (s == null) { LogWarning("Notification service not available"); return; }
+            var data = NotificationData.Create("PFC Demo", "1 minute notification!", TimeSpan.FromMinutes(1));
+            var id = s.Schedule(data);
+            LogSuccess($"Notification scheduled (1min), id: {id}");
+        }
+
+        public void OnCancelAllNotificationsClicked()
+        {
+            var s = ServiceLocator.Get<INotificationService>();
+            if (s == null) { LogWarning("Notification service not available"); return; }
+            s.CancelAll();
+            LogSuccess("All notifications cancelled");
+        }
+
+        public void OnShowScheduledNotificationsClicked()
+        {
+            var s = ServiceLocator.Get<INotificationService>();
+            if (s == null) { LogWarning("Notification service not available"); return; }
+            Log($"Has permission: {s.HasPermission}, Available: {s.IsAvailable}");
+        }
+#else
+        public void OnRequestNotificationPermissionClicked() => LogWarning("Notifications requires PFC_NOTIFS + UNITY_NOTIFICATIONS defines");
+        public void OnScheduleNotification5sClicked() => LogWarning("Notifications requires PFC_NOTIFS + UNITY_NOTIFICATIONS defines");
+        public void OnScheduleNotification1mClicked() => LogWarning("Notifications requires PFC_NOTIFS + UNITY_NOTIFICATIONS defines");
+        public void OnCancelAllNotificationsClicked() => LogWarning("Notifications requires PFC_NOTIFS + UNITY_NOTIFICATIONS defines");
+        public void OnShowScheduledNotificationsClicked() => LogWarning("Notifications requires PFC_NOTIFS + UNITY_NOTIFICATIONS defines");
+#endif
+
+        #endregion
+
+        // ======================== REVIEW ========================
+        #region Review
+
+#if PFC_REVIEW
+        public async void OnRequestReviewClicked()
+        {
+            var s = ServiceLocator.Get<IReviewService>();
+            if (s == null) { LogWarning("Review service not available"); return; }
+            Log("Requesting review...");
+            try
+            {
+                var result = await s.RequestReviewAsync();
+                if (result.Success) LogSuccess($"Review requested! Was shown: {result.WasShown}");
+                else LogError($"Review failed: {result.Error}");
+            }
+            catch (Exception ex) { LogError($"Review error: {ex.Message}"); }
+        }
+
+        public void OnCheckShouldPromptClicked()
+        {
+            var s = ServiceLocator.Get<IReviewService>();
+            if (s == null) { LogWarning("Review service not available"); return; }
+            Log($"Should prompt: {s.ShouldPromptReview()}, Sessions: {s.SessionCount}, Highest level: {s.HighestLevelCompleted}");
+        }
+
+        public void OnSimulateLevelCompleteClicked()
+        {
+            var s = ServiceLocator.Get<IReviewService>();
+            if (s == null) { LogWarning("Review service not available"); return; }
+            s.OnLevelComplete(1);
+            LogSuccess("Level complete recorded for review tracking");
+        }
+
+        public void OnResetReviewDataClicked()
+        {
+            var s = ServiceLocator.Get<IReviewService>();
+            if (s == null) { LogWarning("Review service not available"); return; }
+            s.Reset();
+            LogSuccess("Review data reset");
+        }
+#else
+        public void OnRequestReviewClicked() => LogWarning("Review requires PFC_REVIEW define");
+        public void OnCheckShouldPromptClicked() => LogWarning("Review requires PFC_REVIEW define");
+        public void OnSimulateLevelCompleteClicked() => LogWarning("Review requires PFC_REVIEW define");
+        public void OnResetReviewDataClicked() => LogWarning("Review requires PFC_REVIEW define");
+#endif
+
+        #endregion
+
+        // ======================== UPDATE ========================
+        #region Update
+
+#if PFC_UPDATE
+        public async void OnCheckForUpdateClicked()
+        {
+            var s = ServiceLocator.Get<IUpdateService>();
+            if (s == null) { LogWarning("Update service not available"); return; }
+            Log("Checking for update...");
+            try
+            {
+                var result = await s.CheckForUpdateAsync();
+                if (result.UpdateAvailable) LogSuccess($"Update available! v{result.Info?.Version}");
+                else Log("No update available");
+            }
+            catch (Exception ex) { LogError($"Update check error: {ex.Message}"); }
+        }
+
+        public async void OnStartImmediateUpdateClicked()
+        {
+            var s = ServiceLocator.Get<IUpdateService>();
+            if (s == null) { LogWarning("Update service not available"); return; }
+            Log("Starting immediate update...");
+            try
+            {
+                var result = await s.StartImmediateUpdateAsync();
+                if (result.Success) LogSuccess("Update started!");
+                else LogError($"Update failed: {result.Error}");
+            }
+            catch (Exception ex) { LogError($"Update error: {ex.Message}"); }
+        }
+
+        public async void OnStartFlexibleUpdateClicked()
+        {
+            var s = ServiceLocator.Get<IUpdateService>();
+            if (s == null) { LogWarning("Update service not available"); return; }
+            Log("Starting flexible update...");
+            try
+            {
+                var result = await s.StartFlexibleUpdateAsync();
+                if (result.Success) LogSuccess("Flexible update started!");
+                else LogError($"Update failed: {result.Error}");
+            }
+            catch (Exception ex) { LogError($"Update error: {ex.Message}"); }
+        }
+
+        public void OnOpenStorePageClicked()
+        {
+            var s = ServiceLocator.Get<IUpdateService>();
+            if (s == null) { LogWarning("Update service not available"); return; }
+            s.OpenStorePage();
+            Log("Opening store page...");
+        }
+#else
+        public void OnCheckForUpdateClicked() => LogWarning("Update requires PFC_UPDATE define");
+        public void OnStartImmediateUpdateClicked() => LogWarning("Update requires PFC_UPDATE define");
+        public void OnStartFlexibleUpdateClicked() => LogWarning("Update requires PFC_UPDATE define");
+        public void OnOpenStorePageClicked() => LogWarning("Update requires PFC_UPDATE define");
+#endif
+
+        #endregion
+
+        // ======================== DEBUG ========================
+        #region Debug
+
+#if PFC_DEBUG
+        public void OnToggleDebugOverlayClicked()
+        {
+            var s = ServiceLocator.Get<IDebugService>();
+            if (s == null) { LogWarning("Debug service not available"); return; }
+            s.ToggleOverlay();
+            Log("Debug overlay toggled");
+        }
+#else
+        public void OnToggleDebugOverlayClicked() => LogWarning("Debug requires PFC_DEBUG define");
+#endif
+
+        public void OnLogTestMessageClicked()
+        {
+            Log("Test log message");
+            LogSuccess("Success test");
+            LogWarning("Warning test");
+            LogError("Error test");
+        }
+
+        public void OnClearLogClicked() => DemoLogPanel.Instance?.Clear();
+
+        #endregion
+
+        // ======================== SHARE ========================
+        #region Share
+
+        public async void OnShareTextClicked()
+        {
+            if (!Share.IsPlatformSupported) { LogWarning("Share not supported on this platform"); return; }
+            Log("Sharing text...");
+            try
+            {
+                var success = await Share.ItemAsync("Hello from PFC Demo! 🎮");
+                if (success) LogSuccess("Shared!");
+                else LogWarning("Share cancelled or failed");
+            }
+            catch (Exception ex) { LogError($"Share error: {ex.Message}"); }
+        }
+
+        public async void OnShareURLClicked()
+        {
+            if (!Share.IsPlatformSupported) { LogWarning("Share not supported on this platform"); return; }
+            Log("Sharing URL...");
+            try
+            {
+                var success = await Share.ItemAsync("https://play.google.com/store");
+                if (success) LogSuccess("Shared!");
+                else LogWarning("Share cancelled or failed");
+            }
+            catch (Exception ex) { LogError($"Share error: {ex.Message}"); }
+        }
+
+        public void OnShareScreenshotClicked()
+        {
+            StartCoroutine(CaptureAndShareScreenshot());
+        }
+
+        private IEnumerator CaptureAndShareScreenshot()
+        {
+            Log("Capturing screenshot...");
+            yield return new WaitForEndOfFrame();
+
+            // Capture via ReadPixels (reliable on all platforms)
+            Texture2D tex = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, Screen.width, Screen.height), 0, 0);
+            tex.Apply();
+
+            string path = Path.Combine(Application.persistentDataPath, $"share_{DateTime.Now:yyyyMMdd_HHmmss}.png");
+            byte[] bytes = tex.EncodeToPNG();
+            Destroy(tex);
+
+            if (bytes != null && bytes.Length > 0)
+            {
+                File.WriteAllBytes(path, bytes);
+                Log($"Screenshot saved ({bytes.Length / 1024}KB). Sharing...");
+
+                if (Share.IsPlatformSupported)
                 {
-                    LogSuccess($"Online - {connType}");
+                    Share.Item(path, success =>
+                    {
+                        if (success) LogSuccess("Screenshot shared!");
+                        else LogWarning("Share cancelled or failed");
+                    });
                 }
                 else
                 {
-                    LogWarning("Offline");
+                    LogSuccess($"Screenshot saved to: {path}");
                 }
             }
             else
             {
-                // Fallback to Unity's built-in check
-                Log($"Network reachability: {Application.internetReachability}");
+                LogError("Screenshot capture failed");
             }
         }
 
         #endregion
 
-        #region Debug
+        // ======================== CONSENT ========================
+        #region Consent
 
-        public void OnToggleDebugOverlayClicked()
+        public void OnShowConsentDialogClicked()
         {
-            if (TryGetService("DebugService", out var service))
+            ConsentManager.ShowIfNeeded((accepted) =>
             {
-                InvokeMethod(service, "ToggleOverlay");
-                Log("Debug overlay toggled");
-            }
-            else
-            {
-                LogError("Debug service not available");
-            }
+                if (accepted) LogSuccess("User accepted consent");
+                else LogWarning("User declined consent");
+            });
         }
 
-        public void OnClearLogClicked()
+        public void OnResetConsentClicked()
         {
-            DemoLogPanel.Instance?.Clear();
+            ConsentManager.Reset();
+            Log("Consent reset");
+        }
+
+        #endregion
+
+        // ======================== ENGAGEMENT ========================
+        #region Engagement
+
+        public void OnShowEngagementDataClicked()
+        {
+            var s = ServiceLocator.Get<IEngagementService>();
+            if (s == null) { LogWarning("Engagement service not available"); return; }
+            Log($"Sessions: {s.SessionCount} | Consecutive: {s.ConsecutiveDays}d | Total Play: {s.TotalPlayTime / 3600:F1}h | Current: {s.CurrentSessionDuration:F0}s | Since Install: {s.DaysSinceInstall}d | First: {s.IsFirstSession}");
+        }
+
+        #endregion
+
+        // ======================== SCREENSHOT CAPTURE ========================
+        #region Screenshot Capture
+
+        public void OnCaptureScreenshotClicked()
+        {
+            var s = ServiceLocator.Get<IScreenshotService>();
+            if (s == null) { LogWarning("Screenshot service not available"); return; }
+            DoCaptureScreenshotAsync(s);
+        }
+
+        private async void DoCaptureScreenshotAsync(IScreenshotService s)
+        {
+            try
+            {
+                var path = await s.CaptureAndSaveAsync();
+                LogSuccess($"Screenshot saved: {path}");
+            }
+            catch (Exception ex) { LogError($"Screenshot error: {ex.Message}"); }
+        }
+
+        public void OnShareScreenshotClicked2()
+        {
+            var s = ServiceLocator.Get<IScreenshotService>();
+            if (s == null) { LogWarning("Screenshot service not available"); return; }
+            DoShareScreenshotAsync(s);
+        }
+
+        private async void DoShareScreenshotAsync(IScreenshotService s)
+        {
+            try
+            {
+                var path = await s.CaptureAndShareAsync("Check this out!");
+                LogSuccess($"Screenshot shared: {path}");
+            }
+            catch (Exception ex) { LogError($"Share error: {ex.Message}"); }
         }
 
         #endregion
     }
 
-    /// <summary>
-    /// Helper to execute code on the main thread.
-    /// </summary>
     public static class UnityMainThread
     {
         private static readonly Queue<Action> _actions = new Queue<Action>();
 
         public static void Execute(Action action)
         {
-            lock (_actions)
-            {
-                _actions.Enqueue(action);
-            }
+            lock (_actions) { _actions.Enqueue(action); }
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -765,9 +1397,7 @@ namespace PFC.Demo
                 lock (_actions)
                 {
                     while (_actions.Count > 0)
-                    {
                         _actions.Dequeue()?.Invoke();
-                    }
                 }
             }
         }

@@ -4,6 +4,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using System.Reflection;
 
+
 namespace PFC.Demo.Editor
 {
     /// <summary>
@@ -30,11 +31,11 @@ namespace PFC.Demo.Editor
             var existingInputField = Object.FindFirstObjectByType<InputField>();
             if (existingInputField == null)
             {
-                Debug.LogError("[DemoSceneInputFieldCreator] No existing InputField found in scene to use as template!");
+                UnityEngine.Debug.LogError("[DemoSceneInputFieldCreator] No existing InputField found in scene to use as template!");
                 return;
             }
 
-            Debug.Log($"[DemoSceneInputFieldCreator] Using {existingInputField.gameObject.name} as template");
+            UnityEngine.Debug.Log($"[DemoSceneInputFieldCreator] Using {existingInputField.gameObject.name} as template");
 
             int createdCount = 0;
             int skippedCount = 0;
@@ -45,7 +46,7 @@ namespace PFC.Demo.Editor
                 var existing = FindInputFieldByName(inputFieldName);
                 if (existing != null)
                 {
-                    Debug.Log($"[DemoSceneInputFieldCreator] InputField already exists: {inputFieldName}");
+                    UnityEngine.Debug.Log($"[DemoSceneInputFieldCreator] InputField already exists: {inputFieldName}");
                     skippedCount++;
                     continue;
                 }
@@ -54,13 +55,13 @@ namespace PFC.Demo.Editor
                 var section = FindSectionByName(sectionName);
                 if (section == null)
                 {
-                    Debug.LogWarning($"[DemoSceneInputFieldCreator] Section not found: {sectionName}");
+                    UnityEngine.Debug.LogWarning($"[DemoSceneInputFieldCreator] Section not found: {sectionName}");
 
                     // Try alternate names
                     section = FindSectionByName(sectionName.Replace(" ", ""));
                     if (section == null)
                     {
-                        Debug.LogWarning($"[DemoSceneInputFieldCreator] Could not find section for: {inputFieldName}");
+                        UnityEngine.Debug.LogWarning($"[DemoSceneInputFieldCreator] Could not find section for: {inputFieldName}");
                         continue;
                     }
                 }
@@ -69,7 +70,7 @@ namespace PFC.Demo.Editor
                 var newInputField = CreateInputField(inputFieldName, section, placeholder, existingInputField);
                 if (newInputField != null)
                 {
-                    Debug.Log($"[DemoSceneInputFieldCreator] Created: {inputFieldName} in {section.name}");
+                    UnityEngine.Debug.Log($"[DemoSceneInputFieldCreator] Created: {inputFieldName} in {section.name}");
                     createdCount++;
                 }
             }
@@ -77,11 +78,11 @@ namespace PFC.Demo.Editor
             // Mark scene as dirty
             EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
 
-            Debug.Log($"[DemoSceneInputFieldCreator] ========== SUMMARY ==========");
-            Debug.Log($"[DemoSceneInputFieldCreator] Created: {createdCount} InputFields");
-            Debug.Log($"[DemoSceneInputFieldCreator] Skipped (already exist): {skippedCount}");
-            Debug.Log($"[DemoSceneInputFieldCreator] Remember to SAVE THE SCENE (Ctrl+S)!");
-            Debug.Log($"[DemoSceneInputFieldCreator] Then run: PFC > Wire Up Demo Scene Buttons");
+            UnityEngine.Debug.Log($"[DemoSceneInputFieldCreator] ========== SUMMARY ==========");
+            UnityEngine.Debug.Log($"[DemoSceneInputFieldCreator] Created: {createdCount} InputFields");
+            UnityEngine.Debug.Log($"[DemoSceneInputFieldCreator] Skipped (already exist): {skippedCount}");
+            UnityEngine.Debug.Log($"[DemoSceneInputFieldCreator] Remember to SAVE THE SCENE (Ctrl+S)!");
+            UnityEngine.Debug.Log($"[DemoSceneInputFieldCreator] Then run: PFC > Wire Up Demo Scene Buttons");
         }
 
         private static InputField FindInputFieldByName(string name)
@@ -158,22 +159,22 @@ namespace PFC.Demo.Editor
         [MenuItem("PFC/List Scene Sections (Debug)")]
         public static void ListSceneSections()
         {
-            Debug.Log("[DemoSceneInputFieldCreator] Listing all potential section GameObjects:");
+            UnityEngine.Debug.Log("[DemoSceneInputFieldCreator] Listing all potential section GameObjects:");
 
             var allObjects = Object.FindObjectsByType<GameObject>(FindObjectsSortMode.None);
             foreach (var obj in allObjects)
             {
                 if (obj.name.ToLower().Contains("section"))
                 {
-                    Debug.Log($"  - {obj.name} (parent: {(obj.transform.parent != null ? obj.transform.parent.name : "none")})");
+                    UnityEngine.Debug.Log($"  - {obj.name} (parent: {(obj.transform.parent != null ? obj.transform.parent.name : "none")})");
                 }
             }
 
-            Debug.Log("[DemoSceneInputFieldCreator] Listing all InputFields:");
+            UnityEngine.Debug.Log("[DemoSceneInputFieldCreator] Listing all InputFields:");
             var inputFields = Object.FindObjectsByType<InputField>(FindObjectsSortMode.None);
             foreach (var inputField in inputFields)
             {
-                Debug.Log($"  - {inputField.gameObject.name}");
+                UnityEngine.Debug.Log($"  - {inputField.gameObject.name}");
             }
         }
     }

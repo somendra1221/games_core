@@ -46,6 +46,14 @@ namespace PFC.Demo
         {
             Instance = this;
             SetupButtons();
+            DemoLogPanel.Instance?.LogInfo("[ProfileImageHandler] Initialized");
+        }
+
+        private void OnEnable()
+        {
+            // Ensure singleton is set even if Awake order differs
+            if (Instance == null)
+                Instance = this;
         }
 
         private void OnDestroy()
@@ -85,13 +93,16 @@ namespace PFC.Demo
         /// <summary>
         /// Pick an image from the device gallery using NativeGallery plugin.
         /// Requires NATIVE_GALLERY scripting define.
+        /// In Editor, falls back to file dialog.
         /// </summary>
         public void PickImageFromGallery()
         {
-#if NATIVE_GALLERY
+#if UNITY_EDITOR
+            PickImageInEditor();
+#elif NATIVE_GALLERY
             SetStatus("Opening gallery...");
 
-            NativeGallery.Permission permission = NativeGallery.GetImageFromGallery((path) =>
+            NativeGallery.GetImageFromGallery((path) =>
             {
                 if (!string.IsNullOrEmpty(path))
                 {
@@ -102,28 +113,79 @@ namespace PFC.Demo
                     SetStatus("Gallery cancelled");
                 }
             }, "Select Profile Image", "image/*");
-
-            if (permission == NativeGallery.Permission.Denied)
-            {
-                SetStatus("Gallery permission denied");
-                DemoLogPanel.Instance?.LogError("Gallery permission denied");
-            }
 #else
             SetStatus("NativeGallery not available");
             DemoLogPanel.Instance?.LogWarning("NativeGallery plugin not installed. Add NATIVE_GALLERY scripting define if installed.");
 #endif
         }
 
+#if UNITY_EDITOR
+        private void PickImageInEditor()
+        {
+            string path = UnityEditor.EditorUtility.OpenFilePanel("Select Profile Image", "", "png,jpg,jpeg");
+            if (!string.IsNullOrEmpty(path))
+            {
+                try
+                {
+                    byte[] fileData = System.IO.File.ReadAllBytes(path);
+                    Texture2D texture = new Texture2D(2, 2);
+                    if (texture.LoadImage(fileData))
+                    {
+                        // Resize if needed
+                        if (texture.width > _maxImageSize || texture.height > _maxImageSize)
+                        {
+                            float scale = Mathf.Min((float)_maxImageSize / texture.width, (float)_maxImageSize / texture.height);
+                            int newW = Mathf.RoundToInt(texture.width * scale);
+                            int newH = Mathf.RoundToInt(texture.height * scale);
+                            RenderTexture rt = RenderTexture.GetTemporary(newW, newH);
+                            Graphics.Blit(texture, rt);
+                            RenderTexture previous = RenderTexture.active;
+                            RenderTexture.active = rt;
+                            Texture2D resized = new Texture2D(newW, newH);
+                            resized.ReadPixels(new Rect(0, 0, newW, newH), 0, 0);
+                            resized.Apply();
+                            RenderTexture.active = previous;
+                            RenderTexture.ReleaseTemporary(rt);
+                            Destroy(texture);
+                            texture = resized;
+                        }
+                        SetCurrentImage(texture);
+                        SetStatus("Image loaded (Editor)");
+                        DemoLogPanel.Instance?.LogSuccess($"Image loaded: {texture.width}x{texture.height}");
+                    }
+                    else
+                    {
+                        SetStatus("Failed to load image");
+                        DemoLogPanel.Instance?.LogError("Failed to decode image file");
+                    }
+                }
+                catch (Exception e)
+                {
+                    SetStatus($"Error: {e.Message}");
+                    DemoLogPanel.Instance?.LogError($"Error loading image: {e.Message}");
+                }
+            }
+            else
+            {
+                SetStatus("Gallery cancelled");
+            }
+        }
+#endif
+
         /// <summary>
         /// Take a photo with the device camera using NativeCamera plugin.
         /// Requires NATIVE_CAMERA scripting define.
+        /// In Editor, falls back to file dialog (same as gallery).
         /// </summary>
         public void TakePhotoWithCamera()
         {
-#if NATIVE_CAMERA
+#if UNITY_EDITOR
+            SetStatus("Camera not available in Editor, opening file picker...");
+            PickImageInEditor();
+#elif NATIVE_CAMERA
             SetStatus("Opening camera...");
 
-            NativeCamera.Permission permission = NativeCamera.TakePicture((path) =>
+            NativeCamera.TakePicture((path) =>
             {
                 if (!string.IsNullOrEmpty(path))
                 {
@@ -134,12 +196,6 @@ namespace PFC.Demo
                     SetStatus("Camera cancelled");
                 }
             }, _maxImageSize);
-
-            if (permission == NativeCamera.Permission.Denied)
-            {
-                SetStatus("Camera permission denied");
-                DemoLogPanel.Instance?.LogError("Camera permission denied");
-            }
 #else
             SetStatus("NativeCamera not available");
             DemoLogPanel.Instance?.LogWarning("NativeCamera plugin not installed. Add NATIVE_CAMERA scripting define if installed.");
@@ -190,31 +246,44 @@ namespace PFC.Demo
 #if IMAGE_CROPPER
             SetStatus("Opening cropper...");
 
-            ImageCropper.Instance.Show(_currentImage, (bool result, Texture originalImage, Texture2D croppedImage) =>
+            try
             {
-                if (result && croppedImage != null)
+                ImageCropper.Instance.Show(_currentImage, (bool result, Texture originalImage, Texture2D croppedImage) =>
                 {
-                    SetCurrentImage(croppedImage);
-                    SetStatus("Image cropped");
-                    DemoLogPanel.Instance?.LogSuccess($"Image cropped: {croppedImage.width}x{croppedImage.height}");
-                }
-                else
+                    if (result && croppedImage != null)
+                    {
+                        SetCurrentImage(croppedImage);
+                        SetStatus("Image cropped");
+                        DemoLogPanel.Instance?.LogSuccess($"Image cropped: {croppedImage.width}x{croppedImage.height}");
+                    }
+                    else
+                    {
+                        SetStatus("Crop cancelled");
+                    }
+                },
+                settings: new ImageCropper.Settings()
                 {
-                    SetStatus("Crop cancelled");
-                }
-            },
-            settings: new ImageCropper.Settings()
+                    ovalSelection = true,  // Circular crop for profile image
+                    autoZoomEnabled = true,
+                    selectionMinAspectRatio = 1f,
+                    selectionMaxAspectRatio = 1f  // Square/circular selection
+                },
+                croppedImageResizePolicy: (ref int width, ref int height) =>
+                {
+                    // Resize to max size while maintaining aspect ratio
+                    if (width > _maxImageSize || height > _maxImageSize)
+                    {
+                        float scale = Mathf.Min((float)_maxImageSize / width, (float)_maxImageSize / height);
+                        width = Mathf.RoundToInt(width * scale);
+                        height = Mathf.RoundToInt(height * scale);
+                    }
+                });
+            }
+            catch (Exception e)
             {
-                ovalSelection = true,  // Circular crop for profile image
-                autoZoomEnabled = true,
-                selectionMinAspectRatio = 1f,
-                selectionMaxAspectRatio = 1f  // Square/circular selection
-            },
-            croppedImageResizePolicy: (int width, int height) =>
-            {
-                // Resize to max size while maintaining aspect ratio
-                return new ImageCropper.ImageResizePolicy(_maxImageSize, _maxImageSize);
-            });
+                SetStatus($"Cropper error: {e.Message}");
+                DemoLogPanel.Instance?.LogError($"ImageCropper error: {e.Message}");
+            }
 #else
             SetStatus("ImageCropper not available");
             DemoLogPanel.Instance?.LogWarning("ImageCropper plugin not installed. Add IMAGE_CROPPER scripting define if installed.");
@@ -411,24 +480,65 @@ namespace PFC.Demo
             }
             catch (Exception e)
             {
-                Debug.LogError($"[ProfileImageHandler] Error setting image from base64: {e.Message}");
+                UnityEngine.Debug.LogError($"[ProfileImageHandler] Error setting image from base64: {e.Message}");
             }
         }
 
         private void SetCurrentImage(Texture2D texture)
         {
+            // Ensure texture is readable (required for EncodeToPNG, GetPixels, etc.)
+            Texture2D readable = EnsureReadable(texture);
+
             // Clean up old texture
-            if (_currentImage != null && _currentImage != texture)
+            if (_currentImage != null && _currentImage != readable)
             {
                 Destroy(_currentImage);
             }
 
-            _currentImage = texture;
+            _currentImage = readable;
 
             if (_profileImagePreview != null)
             {
-                _profileImagePreview.texture = texture;
+                _profileImagePreview.texture = readable;
             }
+        }
+
+        /// <summary>
+        /// Returns a readable copy of the texture if it isn't already readable.
+        /// NativeGallery/NativeCamera return non-readable textures that can't be encoded.
+        /// </summary>
+        private Texture2D EnsureReadable(Texture2D source)
+        {
+            if (source == null) return null;
+
+            // Already readable — no copy needed
+            try
+            {
+                source.GetPixel(0, 0);
+                return source;
+            }
+            catch
+            {
+                // Not readable — copy via RenderTexture
+            }
+
+            RenderTexture rt = RenderTexture.GetTemporary(source.width, source.height, 0, RenderTextureFormat.ARGB32);
+            RenderTexture previous = RenderTexture.active;
+
+            Graphics.Blit(source, rt);
+            RenderTexture.active = rt;
+
+            Texture2D readable = new Texture2D(source.width, source.height, TextureFormat.RGBA32, false);
+            readable.ReadPixels(new Rect(0, 0, source.width, source.height), 0, 0);
+            readable.Apply();
+
+            RenderTexture.active = previous;
+            RenderTexture.ReleaseTemporary(rt);
+
+            // Destroy the non-readable original
+            Destroy(source);
+
+            return readable;
         }
 
         private void SetStatus(string status)

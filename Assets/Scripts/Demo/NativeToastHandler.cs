@@ -39,10 +39,10 @@ namespace PFC.Demo
             }
             catch (System.Exception e)
             {
-                Debug.LogError($"[NativeToast] Error showing toast: {e.Message}");
+                UnityEngine.Debug.LogError($"[NativeToast] Error showing toast: {e.Message}");
             }
 #else
-            Debug.Log($"[Toast] {message}");
+            UnityEngine.Debug.Log($"[Toast] {message}");
 #endif
         }
 

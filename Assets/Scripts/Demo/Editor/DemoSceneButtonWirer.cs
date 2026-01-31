@@ -5,6 +5,7 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
 
+
 namespace PFC.Demo.Editor
 {
     /// <summary>
@@ -19,18 +20,18 @@ namespace PFC.Demo.Editor
             var controller = Object.FindFirstObjectByType<PFCDemoController>();
             if (controller == null)
             {
-                Debug.LogError("[DemoSceneButtonWirer] PFCDemoController not found in the scene!");
+                UnityEngine.Debug.LogError("[DemoSceneButtonWirer] PFCDemoController not found in the scene!");
                 return;
             }
 
-            Debug.Log($"[DemoSceneButtonWirer] Found PFCDemoController on: {controller.gameObject.name}");
+            UnityEngine.Debug.Log($"[DemoSceneButtonWirer] Found PFCDemoController on: {controller.gameObject.name}");
 
             // Find all buttons in the scene
             var buttons = Object.FindObjectsByType<Button>(FindObjectsSortMode.None);
-            Debug.Log($"[DemoSceneButtonWirer] Found {buttons.Length} buttons in scene:");
+            UnityEngine.Debug.Log($"[DemoSceneButtonWirer] Found {buttons.Length} buttons in scene:");
             foreach (var btn in buttons)
             {
-                Debug.Log($"  - Button: {btn.gameObject.name}");
+                UnityEngine.Debug.Log($"  - Button: {btn.gameObject.name}");
             }
 
             int wiredCount = 0;
@@ -43,7 +44,7 @@ namespace PFC.Demo.Editor
 
                 if (string.IsNullOrEmpty(methodName))
                 {
-                    Debug.LogWarning($"[DemoSceneButtonWirer] No method mapping for button: {buttonName}");
+                    UnityEngine.Debug.LogWarning($"[DemoSceneButtonWirer] No method mapping for button: {buttonName}");
                     skippedCount++;
                     continue;
                 }
@@ -52,7 +53,7 @@ namespace PFC.Demo.Editor
                 var method = typeof(PFCDemoController).GetMethod(methodName, BindingFlags.Instance | BindingFlags.Public);
                 if (method == null)
                 {
-                    Debug.LogError($"[DemoSceneButtonWirer] Method not found on PFCDemoController: {methodName}");
+                    UnityEngine.Debug.LogError($"[DemoSceneButtonWirer] Method not found on PFCDemoController: {methodName}");
                     continue;
                 }
 
@@ -63,7 +64,7 @@ namespace PFC.Demo.Editor
                 var action = System.Delegate.CreateDelegate(typeof(UnityAction), controller, method) as UnityAction;
                 if (action == null)
                 {
-                    Debug.LogError($"[DemoSceneButtonWirer] Failed to create delegate for: {methodName}");
+                    UnityEngine.Debug.LogError($"[DemoSceneButtonWirer] Failed to create delegate for: {methodName}");
                     continue;
                 }
 
@@ -71,7 +72,7 @@ namespace PFC.Demo.Editor
 
                 // Verify the listener was added
                 int listenerCount = button.onClick.GetPersistentEventCount();
-                Debug.Log($"[DemoSceneButtonWirer] Wired: {buttonName} -> {methodName} (listeners: {listenerCount})");
+                UnityEngine.Debug.Log($"[DemoSceneButtonWirer] Wired: {buttonName} -> {methodName} (listeners: {listenerCount})");
                 wiredCount++;
             }
 
@@ -82,11 +83,11 @@ namespace PFC.Demo.Editor
             UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(
                 UnityEditor.SceneManagement.EditorSceneManager.GetActiveScene());
 
-            Debug.Log($"[DemoSceneButtonWirer] ========== SUMMARY ==========");
-            Debug.Log($"[DemoSceneButtonWirer] Buttons found: {buttons.Length}");
-            Debug.Log($"[DemoSceneButtonWirer] Buttons wired: {wiredCount}");
-            Debug.Log($"[DemoSceneButtonWirer] Buttons skipped (no mapping): {skippedCount}");
-            Debug.Log($"[DemoSceneButtonWirer] Remember to SAVE THE SCENE (Ctrl+S)!");
+            UnityEngine.Debug.Log($"[DemoSceneButtonWirer] ========== SUMMARY ==========");
+            UnityEngine.Debug.Log($"[DemoSceneButtonWirer] Buttons found: {buttons.Length}");
+            UnityEngine.Debug.Log($"[DemoSceneButtonWirer] Buttons wired: {wiredCount}");
+            UnityEngine.Debug.Log($"[DemoSceneButtonWirer] Buttons skipped (no mapping): {skippedCount}");
+            UnityEngine.Debug.Log($"[DemoSceneButtonWirer] Remember to SAVE THE SCENE (Ctrl+S)!");
         }
 
         private static void WireUpInputFields(PFCDemoController controller)
@@ -94,10 +95,10 @@ namespace PFC.Demo.Editor
             var controllerType = typeof(PFCDemoController);
             var inputFields = Object.FindObjectsByType<InputField>(FindObjectsSortMode.None);
 
-            Debug.Log($"[DemoSceneButtonWirer] Found {inputFields.Length} input fields:");
+            UnityEngine.Debug.Log($"[DemoSceneButtonWirer] Found {inputFields.Length} input fields:");
             foreach (var inf in inputFields)
             {
-                Debug.Log($"  - {inf.gameObject.name}");
+                UnityEngine.Debug.Log($"  - {inf.gameObject.name}");
             }
 
             // Each field can have multiple name patterns to match against
@@ -119,7 +120,7 @@ namespace PFC.Demo.Editor
                 var field = controllerType.GetField(fieldName, BindingFlags.Instance | BindingFlags.NonPublic);
                 if (field == null)
                 {
-                    Debug.LogWarning($"[DemoSceneButtonWirer] Field not found: {fieldName}");
+                    UnityEngine.Debug.LogWarning($"[DemoSceneButtonWirer] Field not found: {fieldName}");
                     continue;
                 }
 
@@ -134,7 +135,7 @@ namespace PFC.Demo.Editor
                         if (normalizedName.Contains(normalizedPattern))
                         {
                             field.SetValue(controller, inputField);
-                            Debug.Log($"[DemoSceneButtonWirer] Assigned InputField: {fieldName} = {inputField.gameObject.name} (matched: {pattern})");
+                            UnityEngine.Debug.Log($"[DemoSceneButtonWirer] Assigned InputField: {fieldName} = {inputField.gameObject.name} (matched: {pattern})");
                             found = true;
                             break;
                         }
@@ -144,7 +145,7 @@ namespace PFC.Demo.Editor
 
                 if (!found)
                 {
-                    Debug.LogWarning($"[DemoSceneButtonWirer] No InputField found for: {fieldName}");
+                    UnityEngine.Debug.LogWarning($"[DemoSceneButtonWirer] No InputField found for: {fieldName}");
                 }
             }
 
@@ -153,7 +154,7 @@ namespace PFC.Demo.Editor
             if (textField != null)
             {
                 var texts = Object.FindObjectsByType<Text>(FindObjectsSortMode.None);
-                Debug.Log($"[DemoSceneButtonWirer] Found {texts.Length} Text components");
+                UnityEngine.Debug.Log($"[DemoSceneButtonWirer] Found {texts.Length} Text components");
 
                 foreach (var text in texts)
                 {
@@ -163,7 +164,7 @@ namespace PFC.Demo.Editor
                         normalizedName.Contains("displaytext"))
                     {
                         textField.SetValue(controller, text);
-                        Debug.Log($"[DemoSceneButtonWirer] Assigned Text: _profileDisplayText = {text.gameObject.name}");
+                        UnityEngine.Debug.Log($"[DemoSceneButtonWirer] Assigned Text: _profileDisplayText = {text.gameObject.name}");
                         break;
                     }
                 }
@@ -181,12 +182,17 @@ namespace PFC.Demo.Editor
                 // Auth
                 ("signinanonymous", "OnSignInAnonymouslyClicked"),
                 ("signout", "OnSignOutClicked"),
+                ("deleteaccount", "OnDeleteAccountClicked"),
                 ("showplayerid", "OnShowPlayerIdClicked"),
 
                 // Analytics
                 ("trackcustomevent", "OnTrackCustomEventClicked"),
                 ("tracklevelstart", "OnTrackLevelStartClicked"),
                 ("tracklevelcomplete", "OnTrackLevelCompleteClicked"),
+                ("tracklevelfail", "OnTrackLevelFailClicked"),
+                ("tracktutorialstart", "OnTrackTutorialStartClicked"),
+                ("tracktutorialcomplete", "OnTrackTutorialCompleteClicked"),
+                ("trackscreenview", "OnTrackScreenViewClicked"),
                 ("flushanalytics", "OnFlushAnalyticsClicked"),
                 ("flush", "OnFlushAnalyticsClicked"),
 
@@ -197,19 +203,38 @@ namespace PFC.Demo.Editor
                 ("interstitial", "OnShowInterstitialClicked"),
                 ("showbanner", "OnShowBannerClicked"),
                 ("hidebanner", "OnHideBannerClicked"),
+                ("requestatt", "OnRequestATTClicked"),
+                ("checkstatus", "OnCheckAdStatusClicked"),
                 ("checkadstatus", "OnCheckAdStatusClicked"),
                 ("gdpryes", "OnUpdateGDPRConsentYesClicked"),
                 ("gdprno", "OnUpdateGDPRConsentNoClicked"),
                 ("adsgdpryes", "OnUpdateGDPRConsentYesClicked"),
                 ("adsgdprno", "OnUpdateGDPRConsentNoClicked"),
 
+                // Leaderboards
+                ("submitscore", "OnSubmitScoreClicked"),
+                ("getmyscore", "OnGetPlayerScoreClicked"),
+                ("getplayerscore", "OnGetPlayerScoreClicked"),
+                ("gettop10", "OnGetTopScoresClicked"),
+                ("gettopscores", "OnGetTopScoresClicked"),
+                ("unlockachievement", "OnUnlockAchievementClicked"),
+
+                // Remote Config
+                ("fetchconfig", "OnFetchConfigClicked"),
+                ("getbool", "OnGetBoolConfigClicked"),
+                ("getint", "OnGetIntConfigClicked"),
+                ("getstring", "OnGetStringConfigClicked"),
+                ("showallkeys", "OnShowAllKeysClicked"),
+
                 // Cloud Save
                 ("cloudsave", "OnCloudSaveDataClicked"),
                 ("savedata", "OnCloudSaveDataClicked"),
                 ("cloudload", "OnCloudLoadDataClicked"),
                 ("loaddata", "OnCloudLoadDataClicked"),
+                ("clouddelete", "OnCloudDeleteDataClicked"),
                 ("cloudgetkeys", "OnCloudGetKeysClicked"),
                 ("getkeys", "OnCloudGetKeysClicked"),
+                ("sync", "OnCloudSyncClicked"),
 
                 // User Profile
                 ("saveprofile", "OnSaveUserProfileClicked"),
@@ -228,21 +253,31 @@ namespace PFC.Demo.Editor
                 ("customtoast", "OnShowToastWithMessageClicked"),
                 ("showcustomtoast", "OnShowToastWithMessageClicked"),
 
-                // Haptics
+                // Haptics (button names: "LightButton", "MediumButton", etc.)
+                ("lightbutton", "OnPlayHapticLightClicked"),
                 ("hapticlight", "OnPlayHapticLightClicked"),
                 ("lighthaptic", "OnPlayHapticLightClicked"),
+                ("mediumbutton", "OnPlayHapticMediumClicked"),
                 ("hapticmedium", "OnPlayHapticMediumClicked"),
                 ("mediumhaptic", "OnPlayHapticMediumClicked"),
+                ("heavybutton", "OnPlayHapticHeavyClicked"),
                 ("hapticheavy", "OnPlayHapticHeavyClicked"),
                 ("heavyhaptic", "OnPlayHapticHeavyClicked"),
+                ("successbutton", "OnPlayHapticSuccessClicked"),
                 ("hapticsuccess", "OnPlayHapticSuccessClicked"),
                 ("successhaptic", "OnPlayHapticSuccessClicked"),
+                ("errorbutton", "OnPlayHapticErrorClicked"),
+                ("hapticerror", "OnPlayHapticErrorClicked"),
+                ("errorhaptic", "OnPlayHapticErrorClicked"),
+                ("toggleon/off", "OnToggleHapticsClicked"),
                 ("togglehaptics", "OnToggleHapticsClicked"),
 
                 // Rate Limit
                 ("checkcooldown", "OnCheckCooldownClicked"),
                 ("startcooldown", "OnStartCooldownClicked"),
                 ("resetcooldown", "OnResetCooldownClicked"),
+                ("showremaining", "OnShowRemainingTimeClicked"),
+                ("remainingtime", "OnShowRemainingTimeClicked"),
 
                 // GDPR
                 ("exportdata", "OnExportUserDataClicked"),
@@ -253,15 +288,67 @@ namespace PFC.Demo.Editor
                 ("consentno", "OnSetConsentNoClicked"),
                 ("privacypolicy", "OnShowPrivacyPolicyClicked"),
                 ("showprivacypolicy", "OnShowPrivacyPolicyClicked"),
+                ("datasummary", "OnShowDataSummaryClicked"),
 
                 // Connectivity
                 ("checkconnectivity", "OnCheckConnectivityClicked"),
                 ("connectivity", "OnCheckConnectivityClicked"),
+                ("showtype", "OnShowConnectionTypeClicked"),
+                ("connectiontype", "OnShowConnectionTypeClicked"),
+
+                // Notifications
+                ("requestpermission", "OnRequestNotificationPermissionClicked"),
+                ("schedule(5s)", "OnScheduleNotification5sClicked"),
+                ("schedule5s", "OnScheduleNotification5sClicked"),
+                ("schedule(1min)", "OnScheduleNotification1mClicked"),
+                ("schedule1m", "OnScheduleNotification1mClicked"),
+                ("cancelall", "OnCancelAllNotificationsClicked"),
+                ("showscheduled", "OnShowScheduledNotificationsClicked"),
+
+                // Review (Note: "Reset" button → "ResetButton" → "resetbutton")
+                ("requestreview", "OnRequestReviewClicked"),
+                ("shouldprompt", "OnCheckShouldPromptClicked"),
+                ("simulatelevel", "OnSimulateLevelCompleteClicked"),
+                ("resetbutton", "OnResetReviewDataClicked"),
+                ("resetreview", "OnResetReviewDataClicked"),
+
+                // Update
+                ("checkupdate", "OnCheckForUpdateClicked"),
+                ("immediateupdate", "OnStartImmediateUpdateClicked"),
+                ("flexibleupdate", "OnStartFlexibleUpdateClicked"),
+                ("openstore", "OnOpenStorePageClicked"),
 
                 // Debug
                 ("toggledebug", "OnToggleDebugOverlayClicked"),
                 ("debugoverlay", "OnToggleDebugOverlayClicked"),
+                ("toggleoverlay", "OnToggleDebugOverlayClicked"),
+                ("logtest", "OnLogTestMessageClicked"),
                 ("clearlog", "OnClearLogClicked"),
+
+                // Profile Image
+                ("pickfromgallery", "OnPickFromGalleryClicked"),
+                ("takephoto", "OnTakePhotoClicked"),
+                ("cropimage", "OnCropImageClicked"),
+                ("savetocloud", "OnSaveImageToCloudClicked"),
+                ("loadfromcloud", "OnLoadImageFromCloudClicked"),
+                ("clearimage", "OnClearImageClicked"),
+
+                // Share
+                ("sharetext", "OnShareTextClicked"),
+                ("shareurl", "OnShareURLClicked"),
+                ("sharescreenshot2", "OnShareScreenshotClicked2"),
+                ("sharescreenshot", "OnShareScreenshotClicked"),
+
+                // Consent
+                ("showconsent", "OnShowConsentDialogClicked"),
+                ("resetconsent", "OnResetConsentClicked"),
+
+                // Engagement
+                ("showengagement", "OnShowEngagementDataClicked"),
+                ("engagementdata", "OnShowEngagementDataClicked"),
+
+                // Screenshot Capture
+                ("capturescreenshot", "OnCaptureScreenshotClicked"),
             };
 
             foreach (var (pattern, method) in mappings)

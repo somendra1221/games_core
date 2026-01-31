@@ -1,3 +1,72 @@
-version https://git-lfs.github.com/spec/v1
-oid sha256:1a82ec0ee1f55060a778ecf2b3df0a5f2d44743b86bf39f93f1c85fa99f714ba
-size 1861
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e8f3fef0893c63144bae3fa149d53f63, type: 3}
+  m_Name: PFCGameConfig
+  m_EditorClassIdentifier: PFC.Config::PFC.Config.PFCGameConfig
+  GameId: com.PFCGaming.PFCCoreProject
+  GameName: My Game
+  GameVersion: 1.0.0
+  UGSEnvironment: 0
+  UGSProjectId: 
+  AppodealAndroidKey: 3b665447319506f9989e9fb068de18695cc42d24c929db49
+  AppodealIOSKey: 
+  AppodealTestMode: 1
+  ChildDirectedTreatment: 0
+  AdMobAndroidAppId: ca-app-pub-3940256099942544~3347511713
+  AdMobIOSAppId: 
+  AndroidPermissionAdId: 1
+  AndroidPermissionVibrate: 1
+  AndroidPermissionFineLocation: 0
+  AndroidPermissionCoarseLocation: 0
+  DefaultToNonPersonalized: 1
+  PrivacyPolicyUrl: 
+  Features:
+    EnableAnalytics: 1
+    EnableLeaderboards: 1
+    EnableRemoteConfig: 1
+    EnableCloudSave: 1
+    EnableAds: 1
+    EnableBannerAds: 1
+    EnableInterstitialAds: 1
+    EnableRewardedAds: 1
+    EnableIAP: 1
+    EnableConsentDialog: 1
+    EnableEngagementTracking: 1
+    EnableReviewPrompts: 1
+    EnableNotifications: 1
+    EnableInAppUpdates: 1
+    EnableScreenshotCapture: 1
+    EnableDebugConsole: 1
+    EnableDebugOverlay: 1
+    EnableCheatMenu: 0
+  AdPlacements:
+    LevelComplete: level_complete
+    MainMenu: main_menu
+    GameOver: game_over
+    Pause: pause
+    ExtraLife: extra_life
+    DoubleReward: double_reward
+    SkipLevel: skip_level
+    UnlockContent: unlock_content
+    Banner: banner_default
+    InterstitialCooldownSeconds: 60
+    MaxInterstitialsPerSession: 10
+    InterstitialStartLevel: 3
+  EncryptSaves: 0
+  EncryptionKey: 
+  SaveFormatVersion: 1
+  ReviewPromptLevel: 2
+  ReviewPromptSessionCount: 3
+  ReviewCooldownDays: 7
+  AppStoreId: 
+  ForceUpdateMinVersion: 0
+  AutoCheckForUpdates: 1

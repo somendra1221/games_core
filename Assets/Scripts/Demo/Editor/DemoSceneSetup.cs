@@ -4,6 +4,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using System.IO;
 
+
 namespace PFC.Demo.Editor
 {
     /// <summary>
@@ -36,9 +37,9 @@ namespace PFC.Demo.Editor
                 CreateAuthSection(content);
                 CreateAnalyticsSection(content);
                 CreateAdsSection(content);
-                CreateLeaderboardsSection(content);
-                CreateRemoteConfigSection(content);
-                CreateCloudSaveSection(content);
+                CreateLeaderboardsSection(content, controller);
+                CreateRemoteConfigSection(content, controller);
+                CreateCloudSaveSection(content, controller);
                 CreateUserProfileSection(content, controller);
                 CreateProfileImageSection(content);
                 CreateNativeToastSection(content, controller);
@@ -50,17 +51,51 @@ namespace PFC.Demo.Editor
                 CreateReviewSection(content);
                 CreateUpdateSection(content);
                 CreateDebugSection(content);
+                CreateShareSection(content);
+                CreateConsentSection(content);
+                CreateEngagementSection(content);
+                CreateScreenshotSection(content);
             }
 
-            // Add Log Panel component
+            // Add Log Panel component and wire its fields
             var logPanelComponent = logPanel.AddComponent<DemoLogPanel>();
+            var logScrollRect = logPanel.GetComponentInChildren<ScrollRect>();
+            var logTexts = logPanel.GetComponentsInChildren<Text>();
+            var logButtons = logPanel.GetComponentsInChildren<Button>();
+            // Find the log content text (the one inside Content, not button text)
+            Text logTextComp = null;
+            foreach (var t in logTexts)
+            {
+                if (t.transform.parent != null && t.transform.parent.name == "Content")
+                {
+                    logTextComp = t;
+                    break;
+                }
+            }
+            if (logTextComp != null)
+                AssignField(logPanelComponent, "_logText", logTextComp);
+            if (logScrollRect != null)
+                AssignField(logPanelComponent, "_scrollRect", logScrollRect);
+            if (logButtons.Length > 0)
+                AssignField(logPanelComponent, "_clearButton", logButtons[0]);
+            // _logContent = the Content GO
+            var logContentTransform = logPanel.transform.Find("LogScrollView/Viewport/Content");
+            if (logContentTransform != null)
+                AssignField(logPanelComponent, "_logContent", logContentTransform.gameObject);
+
+            // Mark all components dirty so serialized fields are saved
+            EditorUtility.SetDirty(controller);
+            EditorUtility.SetDirty(logPanelComponent);
+            var profileHandler = Object.FindFirstObjectByType<ProfileImageHandler>();
+            if (profileHandler != null)
+                EditorUtility.SetDirty(profileHandler);
 
             // Save scene
             string scenePath = "Assets/Scenes/DemoScene.unity";
             Directory.CreateDirectory(Path.GetDirectoryName(Application.dataPath + "/../" + scenePath));
             EditorSceneManager.SaveScene(scene, scenePath);
 
-            Debug.Log("[DemoSceneSetup] Demo scene created at: " + scenePath);
+            UnityEngine.Debug.Log("[DemoSceneSetup] Demo scene created at: " + scenePath);
         }
 
         private static GameObject CreateCanvas()
@@ -248,7 +283,7 @@ namespace PFC.Demo.Editor
             CreateButton("Check Status", buttons, "OnCheckAdStatusClicked");
         }
 
-        private static void CreateLeaderboardsSection(Transform content)
+        private static void CreateLeaderboardsSection(Transform content, PFCDemoController controller)
         {
             var section = CreateSection("Leaderboards", content);
             var buttons = section.transform.Find("Buttons");
@@ -256,9 +291,15 @@ namespace PFC.Demo.Editor
             CreateButton("Get My Score", buttons, "OnGetPlayerScoreClicked");
             CreateButton("Get Top 10", buttons, "OnGetTopScoresClicked");
             CreateButton("Unlock Achievement", buttons, "OnUnlockAchievementClicked");
+
+            // Input fields
+            var leaderboardIdInput = CreateInputField("Leaderboard ID", section.transform);
+            var scoreInput = CreateInputField("Score", section.transform);
+            AssignField(controller, "_leaderboardIdInput", leaderboardIdInput.GetComponent<InputField>());
+            AssignField(controller, "_scoreInput", scoreInput.GetComponent<InputField>());
         }
 
-        private static void CreateRemoteConfigSection(Transform content)
+        private static void CreateRemoteConfigSection(Transform content, PFCDemoController controller)
         {
             var section = CreateSection("Remote Config", content);
             var buttons = section.transform.Find("Buttons");
@@ -267,17 +308,27 @@ namespace PFC.Demo.Editor
             CreateButton("Get Int", buttons, "OnGetIntConfigClicked");
             CreateButton("Get String", buttons, "OnGetStringConfigClicked");
             CreateButton("Show All Keys", buttons, "OnShowAllKeysClicked");
+
+            // Input field
+            var configKeyInput = CreateInputField("Config Key", section.transform);
+            AssignField(controller, "_configKeyInput", configKeyInput.GetComponent<InputField>());
         }
 
-        private static void CreateCloudSaveSection(Transform content)
+        private static void CreateCloudSaveSection(Transform content, PFCDemoController controller)
         {
             var section = CreateSection("Cloud Save", content);
             var buttons = section.transform.Find("Buttons");
             CreateButton("Save Data", buttons, "OnCloudSaveDataClicked");
             CreateButton("Load Data", buttons, "OnCloudLoadDataClicked");
-            CreateButton("Delete Data", buttons, "OnCloudDeleteDataClicked");
+            CreateButton("Cloud Delete", buttons, "OnCloudDeleteDataClicked");
             CreateButton("Get Keys", buttons, "OnCloudGetKeysClicked");
             CreateButton("Sync", buttons, "OnCloudSyncClicked");
+
+            // Input fields
+            var keyInput = CreateInputField("Cloud Save Key", section.transform);
+            var valueInput = CreateInputField("Cloud Save Value", section.transform);
+            AssignField(controller, "_cloudSaveKeyInput", keyInput.GetComponent<InputField>());
+            AssignField(controller, "_cloudSaveValueInput", valueInput.GetComponent<InputField>());
         }
 
         private static void CreateUserProfileSection(Transform content, PFCDemoController controller)
@@ -291,10 +342,12 @@ namespace PFC.Demo.Editor
             CreateButton("Add 50 XP", buttons, "OnAddXPClicked");
             CreateButton("Show Profile", buttons, "OnShowProfileClicked");
 
-            // Add input field and display
+            // Input field and display
             var inputGO = CreateInputField("Username", section.transform);
             var displayGO = CreateText("ProfileDisplay", section.transform);
             displayGO.GetComponent<Text>().text = "Profile not loaded";
+            AssignField(controller, "_usernameInput", inputGO.GetComponent<InputField>());
+            AssignField(controller, "_profileDisplayText", displayGO.GetComponent<Text>());
         }
 
         private static void CreateProfileImageSection(Transform content)
@@ -305,12 +358,12 @@ namespace PFC.Demo.Editor
             // Add ProfileImageHandler component
             var handler = section.AddComponent<ProfileImageHandler>();
 
-            CreateButton("Pick from Gallery", buttons);
-            CreateButton("Take Photo", buttons);
-            CreateButton("Crop Image", buttons);
-            CreateButton("Save to Cloud", buttons);
-            CreateButton("Load from Cloud", buttons);
-            CreateButton("Clear Image", buttons);
+            var pickBtn = CreateButton("Pick from Gallery", buttons, "OnPickFromGalleryClicked");
+            var takeBtn = CreateButton("Take Photo", buttons, "OnTakePhotoClicked");
+            var cropBtn = CreateButton("Crop Image", buttons, "OnCropImageClicked");
+            var saveBtn = CreateButton("Save to Cloud", buttons, "OnSaveImageToCloudClicked");
+            var loadBtn = CreateButton("Load from Cloud", buttons, "OnLoadImageFromCloudClicked");
+            var clearBtn = CreateButton("Clear Image", buttons, "OnClearImageClicked");
 
             // Add image preview
             var imagePreviewGO = CreateUIElement("ImagePreview", section.transform);
@@ -322,6 +375,16 @@ namespace PFC.Demo.Editor
             // Add status text
             var statusGO = CreateText("Status", section.transform);
             statusGO.GetComponent<Text>().text = "No image selected";
+
+            // Assign serialized fields on ProfileImageHandler
+            AssignField(handler, "_profileImagePreview", rawImage);
+            AssignField(handler, "_statusText", statusGO.GetComponent<Text>());
+            AssignField(handler, "_pickFromGalleryButton", pickBtn.GetComponent<Button>());
+            AssignField(handler, "_takePhotoButton", takeBtn.GetComponent<Button>());
+            AssignField(handler, "_cropImageButton", cropBtn.GetComponent<Button>());
+            AssignField(handler, "_saveToCloudButton", saveBtn.GetComponent<Button>());
+            AssignField(handler, "_loadFromCloudButton", loadBtn.GetComponent<Button>());
+            AssignField(handler, "_clearImageButton", clearBtn.GetComponent<Button>());
         }
 
         private static void CreateNativeToastSection(Transform content, PFCDemoController controller)
@@ -332,8 +395,9 @@ namespace PFC.Demo.Editor
             CreateButton("Long Toast", buttons, "OnShowLongToastClicked");
             CreateButton("Custom Toast", buttons, "OnShowToastWithMessageClicked");
 
-            // Add input field for custom message
+            // Input field
             var inputGO = CreateInputField("Toast Message", section.transform);
+            AssignField(controller, "_toastMessageInput", inputGO.GetComponent<InputField>());
         }
 
         private static void CreateHapticsSection(Transform content)
@@ -356,6 +420,12 @@ namespace PFC.Demo.Editor
             CreateButton("Start 30s Cooldown", buttons, "OnStartCooldownClicked");
             CreateButton("Reset Cooldown", buttons, "OnResetCooldownClicked");
             CreateButton("Show Remaining", buttons, "OnShowRemainingTimeClicked");
+
+            // Input fields
+            var keyInput = CreateInputField("Rate Limit Key", section.transform);
+            var cooldownInput = CreateInputField("Cooldown Seconds", section.transform);
+            AssignField(controller, "_rateLimitKeyInput", keyInput.GetComponent<InputField>());
+            AssignField(controller, "_cooldownSecondsInput", cooldownInput.GetComponent<InputField>());
         }
 
         private static void CreateGDPRSection(Transform content)
@@ -418,7 +488,57 @@ namespace PFC.Demo.Editor
             CreateButton("Clear Log", buttons, "OnClearLogClicked");
         }
 
+        private static void CreateShareSection(Transform content)
+        {
+            var section = CreateSection("Share", content);
+            var buttons = section.transform.Find("Buttons");
+            CreateButton("Share Text", buttons, "OnShareTextClicked");
+            CreateButton("Share URL", buttons, "OnShareURLClicked");
+            CreateButton("Share Screenshot", buttons, "OnShareScreenshotClicked");
+        }
+
+        private static void CreateConsentSection(Transform content)
+        {
+            var section = CreateSection("Consent", content);
+            var buttons = section.transform.Find("Buttons");
+            CreateButton("Show Consent Dialog", buttons, "OnShowConsentDialogClicked");
+            CreateButton("Reset Consent", buttons, "OnResetConsentClicked");
+        }
+
+        private static void CreateEngagementSection(Transform content)
+        {
+            var section = CreateSection("Engagement", content);
+            var buttons = section.transform.Find("Buttons");
+            CreateButton("Show Engagement Data", buttons, "OnShowEngagementDataClicked");
+        }
+
+        private static void CreateScreenshotSection(Transform content)
+        {
+            var section = CreateSection("Screenshot", content);
+            var buttons = section.transform.Find("Buttons");
+            CreateButton("Capture Screenshot", buttons, "OnCaptureScreenshotClicked");
+            CreateButton("Share Screenshot2", buttons, "OnShareScreenshotClicked2");
+        }
+
         #region Helpers
+
+        /// <summary>
+        /// Assign a value to a serialized private field on a MonoBehaviour using SerializedObject.
+        /// </summary>
+        private static void AssignField(MonoBehaviour target, string fieldName, UnityEngine.Object value)
+        {
+            var so = new SerializedObject(target);
+            var prop = so.FindProperty(fieldName);
+            if (prop != null)
+            {
+                prop.objectReferenceValue = value;
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+            else
+            {
+                UnityEngine.Debug.LogWarning($"[DemoSceneSetup] Field not found: {fieldName}");
+            }
+        }
 
         private static GameObject CreateUIElement(string name, Transform parent)
         {

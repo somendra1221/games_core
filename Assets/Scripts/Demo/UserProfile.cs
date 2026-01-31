@@ -62,7 +62,7 @@ namespace PFC.Demo
             if (newLevel > Level)
             {
                 Level = newLevel;
-                Debug.Log($"[UserProfile] Level Up! Now level {Level}");
+                UnityEngine.Debug.Log($"[UserProfile] Level Up! Now level {Level}");
             }
             LastSavedAt = DateTime.UtcNow.ToString("o");
         }
@@ -73,7 +73,7 @@ namespace PFC.Demo
             {
                 UnlockedAchievements.Add(achievementId);
                 LastSavedAt = DateTime.UtcNow.ToString("o");
-                Debug.Log($"[UserProfile] Achievement unlocked: {achievementId}");
+                UnityEngine.Debug.Log($"[UserProfile] Achievement unlocked: {achievementId}");
             }
         }
 

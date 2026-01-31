@@ -32,6 +32,34 @@ namespace PFC.Demo
         {
             Instance = this;
 
+            // Auto-discover references if not set in inspector
+            if (_logText == null)
+                _logText = GetComponentInChildren<Text>(true);
+
+            if (_scrollRect == null)
+                _scrollRect = GetComponentInChildren<ScrollRect>(true);
+
+            if (_logContent == null)
+            {
+                // Try to find the log content container (the scroll view's content area or the scroll view itself)
+                var scrollView = GetComponentInChildren<ScrollRect>(true);
+                if (scrollView != null)
+                    _logContent = scrollView.gameObject;
+            }
+
+            if (_clearButton == null)
+            {
+                // Try to find a button named "Clear" in children
+                foreach (var btn in GetComponentsInChildren<Button>(true))
+                {
+                    if (btn.gameObject.name.ToLower().Contains("clear"))
+                    {
+                        _clearButton = btn;
+                        break;
+                    }
+                }
+            }
+
             if (_clearButton != null)
                 _clearButton.onClick.AddListener(Clear);
 
@@ -119,13 +147,13 @@ namespace PFC.Demo
             switch (type)
             {
                 case LogType.Error:
-                    Debug.LogError($"[Demo] {message}");
+                    UnityEngine.Debug.LogError($"[Demo] {message}");
                     break;
                 case LogType.Warning:
-                    Debug.LogWarning($"[Demo] {message}");
+                    UnityEngine.Debug.LogWarning($"[Demo] {message}");
                     break;
                 default:
-                    Debug.Log($"[Demo] {message}");
+                    UnityEngine.Debug.Log($"[Demo] {message}");
                     break;
             }
         }
