@@ -1,0 +1,29 @@
+{
+    "name": "PFC.Consent",
+    "rootNamespace": "PFC.Consent",
+    "references": [
+        "PFC.Core",
+        "PFC.Config",
+        "PFC.GDPR"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [
+        {
+            "name": "com.pfc.config",
+            "expression": "1.0.0",
+            "define": "PFC_HAS_CONFIG"
+        },
+        {
+            "name": "com.pfc.gdpr",
+            "expression": "1.0.0",
+            "define": "PFC_HAS_GDPR"
+        }
+    ],
+    "noEngineReferences": false
+}

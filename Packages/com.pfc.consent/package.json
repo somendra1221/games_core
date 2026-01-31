@@ -1,0 +1,8 @@
+{
+  "name": "com.pfc.consent",
+  "version": "1.0.0",
+  "displayName": "PFC Consent Dialog",
+  "description": "First-launch GDPR consent dialog with privacy policy link",
+  "unity": "2022.3",
+  "dependencies": {}
+}

@@ -1,0 +1,19 @@
+{
+    "name": "PFC.Consent.Editor",
+    "rootNamespace": "PFC.Consent.Editor",
+    "references": [
+        "PFC.Consent",
+        "PFC.Core"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
