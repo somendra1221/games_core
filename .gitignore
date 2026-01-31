@@ -71,3 +71,8 @@ crashlytics-build.properties
 /[Aa]ssets/[Ss]treamingAssets/aa.meta
 /[Aa]ssets/[Ss]treamingAssets/aa/*
 /[Aa]ssets/Firebase/Plugins/x86_64/FirebaseCppApp-12_10_1.bundle
+# Unity temp build files
+.utmp/
+
+# Null file artifact
+nul
