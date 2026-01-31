@@ -1,6 +1,8 @@
+using UnityEngine.Scripting;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
@@ -11,6 +13,7 @@ namespace PFC.Core.Bootstrap
     /// Main bootstrap orchestrator for PFC services.
     /// Handles initialization order, async init, and module discovery.
     /// </summary>
+    [Preserve]
     public class PFCBootstrap : MonoBehaviour
     {
         public static PFCBootstrap Instance { get; private set; }
@@ -69,7 +72,7 @@ namespace PFC.Core.Bootstrap
             if (_config == null)
             {
                 _config = ScriptableObject.CreateInstance<BootstrapConfig>();
-                Debug.LogWarning("[PFC] BootstrapConfig not found in Resources. Using defaults.");
+                UnityEngine.Debug.LogWarning("[PFC] BootstrapConfig not found in Resources. Using defaults.");
             }
 
             await InitializeAsync();
@@ -92,14 +95,18 @@ namespace PFC.Core.Bootstrap
 
                 await InitializeAllModulesAsync(_cts.Token);
 
+                // After bootstrap modules, discover and register any [Service]-attributed
+                // classes that weren't registered by a bootstrap module
+                DiscoverAndRegisterAttributeServices();
+
                 CurrentPhase = BootstrapPhase.Complete;
-                Debug.Log("[PFC] Bootstrap complete. All services ready.");
+                UnityEngine.Debug.Log("[PFC] Bootstrap complete. All services ready.");
                 OnServicesReady?.Invoke();
                 OnBootstrapComplete?.Invoke(true);
             }
             catch (OperationCanceledException)
             {
-                Debug.Log("[PFC] Bootstrap cancelled.");
+                UnityEngine.Debug.Log("[PFC] Bootstrap cancelled.");
                 CurrentPhase = BootstrapPhase.Failed;
                 OnBootstrapComplete?.Invoke(false);
             }
@@ -107,7 +114,7 @@ namespace PFC.Core.Bootstrap
             {
                 CurrentPhase = BootstrapPhase.Failed;
                 LastError = ex.Message;
-                Debug.LogError($"[PFC] Bootstrap failed: {ex}");
+                UnityEngine.Debug.LogError($"[PFC] Bootstrap failed: {ex}");
                 OnBootstrapComplete?.Invoke(false);
             }
             finally
@@ -135,11 +142,56 @@ namespace PFC.Core.Bootstrap
                 {
                     var module = (IBootstrapModule)Activator.CreateInstance(type);
                     _modules.Add(module);
-                    Debug.Log($"[PFC] Discovered module: {module.ModuleName} (priority {module.Priority})");
+                    UnityEngine.Debug.Log($"[PFC] Discovered module: {module.ModuleName} (priority {module.Priority})");
                 }
                 catch (Exception ex)
                 {
-                    Debug.LogWarning($"[PFC] Failed to create module {type.Name}: {ex.Message}");
+                    UnityEngine.Debug.LogWarning($"[PFC] Failed to create module {type.Name}: {ex.Message}");
+                }
+            }
+        }
+
+        /// <summary>
+        /// Discover classes with [Service] attribute and register them if not already registered
+        /// by a bootstrap module. This handles services like RateLimitService, HapticsService,
+        /// ConnectivityService, GDPRService, etc. that don't have bootstrap modules.
+        /// </summary>
+        private void DiscoverAndRegisterAttributeServices()
+        {
+            var registeredTypes = new HashSet<Type>(ServiceLocator.GetRegisteredTypes());
+
+            var serviceTypes = AppDomain.CurrentDomain.GetAssemblies()
+                .SelectMany(a =>
+                {
+                    try { return a.GetTypes(); }
+                    catch { return Array.Empty<Type>(); }
+                })
+                .Where(t => !t.IsInterface && !t.IsAbstract && t.GetCustomAttribute(typeof(ServiceAttribute), false) != null);
+
+            foreach (var type in serviceTypes)
+            {
+                var attr = (ServiceAttribute)type.GetCustomAttribute(typeof(ServiceAttribute), false);
+                if (attr?.InterfaceType == null) continue;
+
+                // Skip if already registered by a bootstrap module
+                if (registeredTypes.Contains(attr.InterfaceType)) continue;
+
+                try
+                {
+                    var instance = (IService)Activator.CreateInstance(type);
+                    // Use reflection to call ServiceLocator.Register<T>(instance)
+                    // Find the generic Register<T>(T instance) method
+                    var registerMethod = typeof(ServiceLocator).GetMethods(BindingFlags.Public | BindingFlags.Static)
+                        .Where(m => m.Name == "Register" && m.IsGenericMethodDefinition && m.GetParameters().Length == 1)
+                        .First()
+                        .MakeGenericMethod(attr.InterfaceType);
+
+                    registerMethod.Invoke(null, new object[] { instance });
+                    UnityEngine.Debug.Log($"[PFC] Auto-registered service: {type.Name} as {attr.InterfaceType.Name}");
+                }
+                catch (Exception ex)
+                {
+                    UnityEngine.Debug.LogWarning($"[PFC] Failed to auto-register {type.Name}: {ex.Message}");
                 }
             }
         }
@@ -154,7 +206,7 @@ namespace PFC.Core.Bootstrap
                 // Check if scripting define is present
                 if (!string.IsNullOrEmpty(module.RequiredDefine) && !IsDefinePresent(module.RequiredDefine))
                 {
-                    Debug.Log($"[PFC] Skipping {module.ModuleName} - define {module.RequiredDefine} not set");
+                    UnityEngine.Debug.Log($"[PFC] Skipping {module.ModuleName} - define {module.RequiredDefine} not set");
                     continue;
                 }
 
@@ -187,7 +239,7 @@ namespace PFC.Core.Bootstrap
         {
             try
             {
-                Debug.Log($"[PFC] Initializing {module.ModuleName}...");
+                UnityEngine.Debug.Log($"[PFC] Initializing {module.ModuleName}...");
 
                 var timeoutMs = (int)(_config.GetTimeoutForPhase(GetPhaseForPriority(module.Priority)) * 1000);
                 using var timeoutCts = new CancellationTokenSource(timeoutMs);
@@ -200,7 +252,7 @@ namespace PFC.Core.Bootstrap
                     throw new Exception($"Module {module.ModuleName} returned failure");
                 }
 
-                Debug.Log($"[PFC] {module.ModuleName} initialized successfully.");
+                UnityEngine.Debug.Log($"[PFC] {module.ModuleName} initialized successfully.");
             }
             catch (OperationCanceledException) when (!ct.IsCancellationRequested)
             {
@@ -225,7 +277,7 @@ namespace PFC.Core.Bootstrap
                 throw new Exception($"Critical module {module.ModuleName} failed: {ex.Message}", ex);
             }
 
-            Debug.LogWarning($"[PFC] {module.ModuleName} failed but continuing: {ex.Message}");
+            UnityEngine.Debug.LogWarning($"[PFC] {module.ModuleName} failed but continuing: {ex.Message}");
         }
 
         private void UpdatePhase(int priority)
@@ -255,32 +307,13 @@ namespace PFC.Core.Bootstrap
 
         private bool IsDefinePresent(string define)
         {
-            if (string.IsNullOrEmpty(define)) return true;
-
-            // Check known defines at compile time
-#if PFC_UGS
-            if (define == "PFC_UGS") return true;
-#endif
-#if PFC_APPODEAL
-            if (define == "PFC_APPODEAL") return true;
-#endif
-#if PFC_IAP
-            if (define == "PFC_IAP") return true;
-#endif
-#if PFC_REVIEW
-            if (define == "PFC_REVIEW") return true;
-#endif
-#if PFC_NOTIFS
-            if (define == "PFC_NOTIFS") return true;
-#endif
-#if PFC_UPDATE
-            if (define == "PFC_UPDATE") return true;
-#endif
-#if PFC_DEBUG
-            if (define == "PFC_DEBUG") return true;
-#endif
-
-            return false;
+            // Always return true — let modules attempt initialization and handle 
+            // their own failures gracefully. The old approach used #if compile-time 
+            // checks, but those were unreliable because PFC.Core assembly may not 
+            // have the project's scripting defines applied at compile time (especially 
+            // with local packages). Each module's service already has #if guards and 
+            // stub fallbacks for when SDKs aren't present.
+            return true;
         }
 
         /// <summary>

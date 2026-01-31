@@ -21,7 +21,7 @@ namespace PFC.Core.Utilities
             {
                 if (_applicationIsQuitting)
                 {
-                    Debug.LogWarning($"[Singleton] Instance of {typeof(T)} requested after application quit.");
+                    UnityEngine.Debug.LogWarning($"[Singleton] Instance of {typeof(T)} requested after application quit.");
                     return null;
                 }
 
@@ -59,7 +59,7 @@ namespace PFC.Core.Utilities
             }
             else if (_instance != this)
             {
-                Debug.LogWarning($"[Singleton] Duplicate instance of {typeof(T).Name} destroyed.");
+                UnityEngine.Debug.LogWarning($"[Singleton] Duplicate instance of {typeof(T).Name} destroyed.");
                 Destroy(gameObject);
             }
         }

@@ -1,3 +1,4 @@
+using UnityEngine.Scripting;
 using System;
 using System.Collections.Generic;
 
@@ -6,6 +7,7 @@ namespace PFC.Core
     /// <summary>
     /// Thread-safe service locator for dependency injection.
     /// </summary>
+    [Preserve]
     public static class ServiceLocator
     {
         private static readonly Dictionary<Type, IService> _services = new Dictionary<Type, IService>();
