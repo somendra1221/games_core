@@ -1,3 +1,4 @@
+using UnityEngine.Scripting;
 using PFC.Core;
 using UnityEngine;
 
@@ -10,6 +11,7 @@ namespace PFC.Haptics
     /// <summary>
     /// Haptic feedback service for iOS and Android.
     /// </summary>
+    [Preserve]
     [Service(typeof(IHapticsService))]
     public class HapticsService : IHapticsService
     {
@@ -83,7 +85,7 @@ namespace PFC.Haptics
             }
             catch (System.Exception ex)
             {
-                Debug.LogWarning($"[PFC.Haptics] Failed to initialize Android vibrator: {ex.Message}");
+                UnityEngine.Debug.LogWarning($"[PFC.Haptics] Failed to initialize Android vibrator: {ex.Message}");
             }
 #endif
         }
@@ -199,7 +201,7 @@ namespace PFC.Haptics
             }
             catch (System.Exception ex)
             {
-                Debug.LogWarning($"[PFC.Haptics] Vibration failed: {ex.Message}");
+                UnityEngine.Debug.LogWarning($"[PFC.Haptics] Vibration failed: {ex.Message}");
             }
         }
 #endif
@@ -242,7 +244,7 @@ namespace PFC.Haptics
             }
             catch (System.Exception ex)
             {
-                Debug.LogWarning($"[PFC.Haptics] Pattern vibration failed: {ex.Message}");
+                UnityEngine.Debug.LogWarning($"[PFC.Haptics] Pattern vibration failed: {ex.Message}");
             }
         }
 #endif

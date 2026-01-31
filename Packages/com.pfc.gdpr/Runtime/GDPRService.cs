@@ -1,3 +1,4 @@
+using UnityEngine.Scripting;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -11,6 +12,7 @@ namespace PFC.GDPR
     /// GDPR compliance service.
     /// Provides core GDPR functionality: consent management, data export, data deletion, privacy policy.
     /// </summary>
+    [Preserve]
     [Service(typeof(IGDPRService))]
     public class GDPRService : IGDPRService
     {
@@ -46,7 +48,7 @@ namespace PFC.GDPR
             PlayerPrefs.SetInt(ConsentKey, consent ? 1 : 0);
             PlayerPrefs.Save();
 
-            Debug.Log($"[PFC.GDPR] Data collection consent set to: {consent}");
+            UnityEngine.Debug.Log($"[PFC.GDPR] Data collection consent set to: {consent}");
         }
 
         public async Task<GDPRResult<string>> ExportUserDataAsync(CancellationToken cancellationToken = default)
@@ -84,13 +86,13 @@ namespace PFC.GDPR
                 exportData["Note"] = "Additional game data may be stored in local saves or cloud. Contact support for full data export.";
 
                 var json = JsonUtility.ToJson(new SerializableDict(exportData), true);
-                Debug.Log($"[PFC.GDPR] User data exported ({json.Length} bytes)");
+                UnityEngine.Debug.Log($"[PFC.GDPR] User data exported ({json.Length} bytes)");
 
                 return GDPRResult<string>.Succeeded(json);
             }
             catch (Exception ex)
             {
-                Debug.LogError($"[PFC.GDPR] Export failed: {ex.Message}");
+                UnityEngine.Debug.LogError($"[PFC.GDPR] Export failed: {ex.Message}");
                 return GDPRResult<string>.Failed(ex.Message);
             }
         }
@@ -99,7 +101,7 @@ namespace PFC.GDPR
         {
             try
             {
-                Debug.Log("[PFC.GDPR] Starting user data deletion...");
+                UnityEngine.Debug.Log("[PFC.GDPR] Starting user data deletion...");
 
                 // Delete local save files in persistent data path
                 var savePath = Application.persistentDataPath;
@@ -114,10 +116,10 @@ namespace PFC.GDPR
                         }
                         catch (Exception e)
                         {
-                            Debug.LogWarning($"[PFC.GDPR] Could not delete file {file}: {e.Message}");
+                            UnityEngine.Debug.LogWarning($"[PFC.GDPR] Could not delete file {file}: {e.Message}");
                         }
                     }
-                    Debug.Log($"[PFC.GDPR] Deleted {jsonFiles.Length} local save files");
+                    UnityEngine.Debug.Log($"[PFC.GDPR] Deleted {jsonFiles.Length} local save files");
                 }
 
                 // Delete PFC-managed PlayerPrefs
@@ -128,17 +130,17 @@ namespace PFC.GDPR
                     PlayerPrefs.DeleteKey(key);
                 }
                 PlayerPrefs.Save();
-                Debug.Log("[PFC.GDPR] PlayerPrefs deleted");
+                UnityEngine.Debug.Log("[PFC.GDPR] PlayerPrefs deleted");
 
                 // Note: Cloud save deletion should be handled separately by projects
                 // that use cloud save functionality
 
-                Debug.Log("[PFC.GDPR] User data deletion completed");
+                UnityEngine.Debug.Log("[PFC.GDPR] User data deletion completed");
                 return GDPRResult.Succeeded();
             }
             catch (Exception ex)
             {
-                Debug.LogError($"[PFC.GDPR] Deletion failed: {ex.Message}");
+                UnityEngine.Debug.LogError($"[PFC.GDPR] Deletion failed: {ex.Message}");
                 return GDPRResult.Failed(ex.Message);
             }
         }
@@ -151,7 +153,7 @@ namespace PFC.GDPR
             }
             else
             {
-                Debug.LogWarning("[PFC.GDPR] Privacy policy URL not configured");
+                UnityEngine.Debug.LogWarning("[PFC.GDPR] Privacy policy URL not configured");
             }
         }
 

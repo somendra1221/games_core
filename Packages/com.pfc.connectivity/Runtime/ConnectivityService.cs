@@ -1,3 +1,4 @@
+using UnityEngine.Scripting;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
@@ -9,6 +10,7 @@ namespace PFC.Connectivity
     /// <summary>
     /// Network connectivity monitoring service.
     /// </summary>
+    [Preserve]
     [Service(typeof(IConnectivityService))]
     public class ConnectivityService : IConnectivityService
     {
@@ -62,14 +64,14 @@ namespace PFC.Connectivity
             {
                 _lastOnlineState = currentOnline;
                 OnConnectivityChanged?.Invoke(currentOnline);
-                Debug.Log($"[PFC.Connectivity] Online status changed: {currentOnline}");
+                UnityEngine.Debug.Log($"[PFC.Connectivity] Online status changed: {currentOnline}");
             }
 
             if (currentType != _lastConnectionType)
             {
                 _lastConnectionType = currentType;
                 OnConnectionTypeChanged?.Invoke(currentType);
-                Debug.Log($"[PFC.Connectivity] Connection type changed: {currentType}");
+                UnityEngine.Debug.Log($"[PFC.Connectivity] Connection type changed: {currentType}");
             }
         }
 

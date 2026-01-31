@@ -1,3 +1,4 @@
+using UnityEngine.Scripting;
 using System;
 using System.Collections.Generic;
 using PFC.Core;
@@ -8,6 +9,7 @@ namespace PFC.RateLimit
     /// <summary>
     /// Rate limiting and cooldown service with persistence.
     /// </summary>
+    [Preserve]
     [Service(typeof(IRateLimitService))]
     public class RateLimitService : IRateLimitService
     {
@@ -61,7 +63,7 @@ namespace PFC.RateLimit
 
             SaveCooldowns();
             OnCooldownStarted?.Invoke(key, cooldown);
-            Debug.Log($"[PFC.RateLimit] Started cooldown for '{key}': {cooldown.TotalSeconds}s");
+            UnityEngine.Debug.Log($"[PFC.RateLimit] Started cooldown for '{key}': {cooldown.TotalSeconds}s");
         }
 
         public TimeSpan GetRemainingTime(string key)
@@ -89,7 +91,7 @@ namespace PFC.RateLimit
             if (_cooldowns.Remove(key))
             {
                 SaveCooldowns();
-                Debug.Log($"[PFC.RateLimit] Reset cooldown for '{key}'");
+                UnityEngine.Debug.Log($"[PFC.RateLimit] Reset cooldown for '{key}'");
             }
         }
 
@@ -97,7 +99,7 @@ namespace PFC.RateLimit
         {
             _cooldowns.Clear();
             SaveCooldowns();
-            Debug.Log("[PFC.RateLimit] Reset all cooldowns");
+            UnityEngine.Debug.Log("[PFC.RateLimit] Reset all cooldowns");
         }
 
         public bool HasCooldown(string key)
@@ -131,7 +133,7 @@ namespace PFC.RateLimit
             foreach (var key in expired)
             {
                 OnCooldownExpired?.Invoke(key);
-                Debug.Log($"[PFC.RateLimit] Cooldown expired for '{key}'");
+                UnityEngine.Debug.Log($"[PFC.RateLimit] Cooldown expired for '{key}'");
             }
         }
 
@@ -156,7 +158,7 @@ namespace PFC.RateLimit
             }
             catch (Exception ex)
             {
-                Debug.LogWarning($"[PFC.RateLimit] Failed to load cooldowns: {ex.Message}");
+                UnityEngine.Debug.LogWarning($"[PFC.RateLimit] Failed to load cooldowns: {ex.Message}");
             }
         }
 
