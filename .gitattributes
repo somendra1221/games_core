@@ -58,3 +58,5 @@ in-attack.anim filter=lfs diff=lfs merge=lfs -text
 *.srcaar filter=lfs diff=lfs merge=lfs -text
 *.so filter=lfs diff=lfs merge=lfs -text
 Assets/Firebase/Plugins/x86_64/FirebaseCppApp-12_10_1.bundle !text !filter !merge !diff
+
+*.bundle filter=lfs diff=lfs merge=lfs -text
